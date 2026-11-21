@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles, PhoneCall, GraduationCap } from 'lucide-react';
 import { staggerContainer, fadeInUp } from '@/lib/motion';
 
 const GeometricPattern = () => (
@@ -48,108 +48,91 @@ export function CtaSection({ kontenCtaAkhir, spmbUrl }: CtaSectionProps) {
     return (
         <section
             id="beranda-cta"
-            className="relative overflow-hidden py-28 lg:py-36 bg-gradient-to-br from-primary-900 via-primary-600 to-primary-800"
+            className="relative overflow-hidden py-24 lg:py-32 bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white"
             aria-label="Call to action pendaftaran"
         >
             <GeometricPattern />
 
-            {/* Decorative orbs */}
-            <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl z-10 pointer-events-none bg-gold-500/10" />
-            <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl z-10 pointer-events-none bg-primary-500/25" />
+            {/* Radiant decorative orbs */}
+            <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full blur-3xl z-10 pointer-events-none bg-gold-500/15" />
+            <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full blur-3xl z-10 pointer-events-none bg-primary-500/30" />
+            <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 
-            {/* Gold top line */}
-            <div className="absolute top-0 left-0 right-0 h-1 z-20 bg-gradient-to-r from-transparent via-gold-500 to-transparent" />
+            {/* Gold top accent line */}
+            <div className="absolute top-0 left-0 right-0 h-1 z-20 bg-gradient-to-r from-transparent via-gold-400 to-transparent" />
 
-            <div className="relative z-20 max-w-4xl mx-auto px-6 sm:px-8 lg:px-16 text-center">
+            <div className="relative z-20 max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
                 <motion.div
                     variants={staggerContainer}
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true, margin: '-80px' }}
                 >
-                    {/* Label */}
-                    <motion.span
-                        variants={fadeInUp}
-                        className="inline-block font-mono text-xs tracking-[0.3em] uppercase mb-6 text-gold-500"
-                    >
-                        {kontenCtaAkhir?.label || '-'}
-                    </motion.span>
+                    {/* Eyebrow Pill */}
+                    <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 font-sans text-xs font-semibold tracking-wider uppercase mb-6">
+                        <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                        <span>{kontenCtaAkhir?.label || 'Mulai Langkah Sukses Masa Depan'}</span>
+                    </motion.div>
 
-                    {/* Headline */}
+                    {/* Grand Headline */}
                     <motion.h2
                         variants={fadeInUp}
-                        className="font-serif font-bold text-white mb-6"
-                        style={{
-                            fontFamily: 'Playfair Display, Georgia, serif',
-                            fontSize: 'clamp(2rem, 4vw, 3.25rem)',
-                            lineHeight: '1.15',
-                            letterSpacing: '-0.01em',
-                        }}
+                        className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                        style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
                         dangerouslySetInnerHTML={{
-                            __html: kontenCtaAkhir?.headline || '',
+                            __html:
+                                kontenCtaAkhir?.headline ||
+                                'Siap Menjadi Generasi <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-200">Ahli & Berakhlak?</span>',
                         }}
                     />
 
-                    {/* Subheadline */}
+                    {/* Subheadline Copy */}
                     <motion.p
                         variants={fadeInUp}
-                        className="text-lg max-w-2xl mx-auto mb-12 leading-relaxed text-white/75"
+                        className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed mb-10 font-normal"
                         dangerouslySetInnerHTML={{
-                            __html: kontenCtaAkhir?.subheadline || '',
+                            __html:
+                                kontenCtaAkhir?.subheadline ||
+                                'Bergabunglah bersama keluarga besar SMK Muhammadiyah Bligo. Dapatkan bimbingan vokasi terbaik, fasilitas industri terdepan, dan lingkungan islami yang menopang masa depan cemerlang.',
                         }}
                     />
 
-                    {/* CTA Buttons */}
+                    {/* Button Group */}
                     <motion.div
                         variants={fadeInUp}
                         className="flex flex-col sm:flex-row items-center justify-center gap-4"
                     >
-                        {spmbUrl && (
+                        {spmbUrl ? (
                             <a
                                 href={spmbUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                id="cta-mulai-pendaftaran"
-                                className="inline-flex items-center justify-center w-full sm:w-auto gap-3 font-semibold transition-all duration-200 px-10 py-5 text-xl rounded-2xl text-white shadow-2xl hover:shadow-gold-500/30 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-gold-500/50 focus:ring-offset-2 focus:ring-offset-transparent min-h-11 bg-gradient-to-br from-gold-500 to-gold-600"
+                                className="group inline-flex justify-center items-center gap-3 px-8 py-4 rounded-xl font-bold text-sm sm:text-base text-neutral-950 bg-gradient-to-r from-gold-400 via-gold-500 to-amber-500 hover:from-gold-300 hover:to-gold-400 shadow-xl hover:shadow-gold-500/25 transition-all duration-300 transform hover:-translate-y-0.5"
                             >
-                                {kontenCtaAkhir?.cta_primary || 'Mulai Pendaftaran'}
-                                <ArrowRight className="w-6 h-6" strokeWidth={1.5} />
+                                <span>{kontenCtaAkhir?.tombol_label || 'Daftar SPMB Online Sekarang'}</span>
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </a>
+                        ) : (
+                            <Link
+                                href="/kontak"
+                                className="group inline-flex justify-center items-center gap-3 px-8 py-4 rounded-xl font-bold text-sm sm:text-base text-neutral-950 bg-gradient-to-r from-gold-400 via-gold-500 to-amber-500 hover:from-gold-300 hover:to-gold-400 shadow-xl hover:shadow-gold-500/25 transition-all duration-300 transform hover:-translate-y-0.5"
+                            >
+                                <span>Konsultasi Pendaftaran Siswa</span>
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                            </Link>
                         )}
 
                         <Link
-                            href="/tentang"
-                            id="cta-pelajari-lebih"
-                            className="inline-flex items-center justify-center w-full sm:w-auto gap-2 font-semibold transition-all duration-200 px-10 py-5 text-xl rounded-2xl text-white border-2 border-white/45 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50 min-h-11"
+                            href="/kontak"
+                            className="inline-flex justify-center items-center gap-2 px-7 py-4 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-colors"
                         >
-                            {kontenCtaAkhir?.cta_secondary || 'Pelajari Lebih Lanjut'}
+                            <PhoneCall className="w-4 h-4 text-gold-300" />
+                            <span>Hubungi Panitia SPMB</span>
                         </Link>
-                    </motion.div>
-
-                    {/* Trust indicators */}
-                    <motion.div
-                        variants={fadeInUp}
-                        className="mt-14 flex flex-wrap items-center justify-center gap-8"
-                    >
-                        {[
-                            { value: 'Terakreditasi', label: 'Nasional' },
-                            { value: 'ISO', label: 'Bersertifikat' },
-                            { value: '100%', label: 'Lulusan Terserap' },
-                        ].map(({ value, label }) => (
-                            <div key={value} className="flex items-center gap-3">
-                                <div className="w-2 h-2 rounded-full bg-gold-500" />
-                                <span className="text-white font-semibold">{value}</span>
-                                <span className="text-white/50 text-sm">{label}</span>
-                            </div>
-                        ))}
                     </motion.div>
                 </motion.div>
             </div>
-
-            {/* Gold bottom line */}
-            <div className="absolute bottom-0 left-0 right-0 h-1 z-20 bg-gradient-to-r from-transparent via-gold-500 to-transparent" />
         </section>
     );
 }
-
 export default CtaSection;

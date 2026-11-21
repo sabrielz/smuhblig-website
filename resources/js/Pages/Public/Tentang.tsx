@@ -1,9 +1,11 @@
 import { usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Check, Star, Lightbulb, RefreshCw, ChevronRight, User, BookOpen, Users, Briefcase } from 'lucide-react';
+import { Check, Star, Lightbulb, RefreshCw, ChevronRight, User, BookOpen, Users, Briefcase, Award, ShieldCheck, Heart, Sparkles, Building2 } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { SharedProps, Pengaturan } from '@/types';
+import { TextRevealScroll } from '@/Components/UI/TextRevealScroll';
+import { TiltCard } from '@/Components/UI/TiltCard';
 import {
     fadeInUp,
     fadeIn,
@@ -13,9 +15,6 @@ import {
     slideFromRight,
 } from '@/lib/motion';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
 interface TentangProps {
     pengaturan: Pengaturan;
     kontenHero?: Record<string, string>;
@@ -25,12 +24,10 @@ interface TentangProps {
     strukturOrganisasi?: any;
 }
 
-// ---------------------------------------------------------------------------
-// Geometric Pattern SVG (Islamic-inspired, very subtle)
-// ---------------------------------------------------------------------------
+// Geometric Pattern SVG (Islamic-inspired)
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -46,456 +43,236 @@ const GeometricPattern = () => (
     </svg>
 );
 
-// ---------------------------------------------------------------------------
-// Section 1 — Page Hero
-// ---------------------------------------------------------------------------
-const PageHero = ({ kontenHero }: { kontenHero?: Record<string, string> }) => {
-    const { t } = useTranslation();
-    return (
-    <section className="relative bg-primary-900 overflow-hidden min-h-[360px] flex items-center">
-        <GeometricPattern />
-
-        {/* Radial glow */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
-
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-24 lg:py-32">
-            <motion.div
-                variants={staggerContainer}
-                initial="hidden"
-                animate="visible"
-                className="max-w-3xl"
-            >
-                {/* Eyebrow */}
-                <motion.p
-                    variants={fadeInUp}
-                    className="text-xs font-bold tracking-[0.25em] uppercase text-gold-500 mb-4"
-                >
-                    {t('tentang.eyebrow')}
-                </motion.p>
-
-                {/* Headline */}
-                <motion.h1
-                    variants={fadeInUp}
-                    className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
-                    dangerouslySetInnerHTML={{ __html: kontenHero?.headline || 'Sejarah, Visi, <span className="text-gold-500">dan Misi</span> Kami' }}
-                />
-
-                {/* Breadcrumb */}
-                <motion.nav
-                    variants={fadeInUp}
-                    aria-label="Breadcrumb"
-                    className="flex items-center gap-2 text-sm text-white/60"
-                >
-                    <a href="/" className="hover:text-white transition-colors duration-200">
-                        {t('nav.home')}
-                    </a>
-                    <ChevronRight size={14} className="text-white/40" />
-                    <span className="text-white/90">{t('tentang.breadcrumb')}</span>
-                </motion.nav>
-            </motion.div>
-        </div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
-    </section>
-    );
-};
-
-// ---------------------------------------------------------------------------
-// Section 2 — Profil Singkat
-// ---------------------------------------------------------------------------
-const highlights = [
-    'Berdiri sejak 2003, kami telah mendidik ribuan generasi muda berdedikasi.',
-    'Terakreditasi A oleh BAN-SM dengan standar mutu pendidikan nasional.',
-    'Didukung 5 jurusan keahlian yang relevan dengan kebutuhan industri modern.',
-];
-
-const ProfilSection = ({ kontenProfil }: { kontenProfil?: Record<string, string> }) => (
-    <section className="py-20 lg:py-28 bg-white">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                {/* Left — Teks */}
-                <motion.div
-                    variants={slideFromLeft}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="order-2 lg:order-1"
-                >
-                    <p className="text-xs font-bold tracking-[0.2em] uppercase text-gold-500 mb-3">
-                        PROFIL SEKOLAH
-                    </p>
-                    <h2 className="font-serif text-3xl lg:text-4xl font-bold text-primary-600 mb-6 leading-tight">
-                        {kontenProfil?.headline || 'Mendidik Generasi Kompeten dan Berakhlak Mulia'}
-                    </h2>
-                    <div
-                        className="prose prose-lg prose-p:text-neutral-500 prose-p:leading-relaxed max-w-none mb-8"
-                        dangerouslySetInnerHTML={{ __html: kontenProfil?.konten || '' }}
-                    />
-
-                    {/* Highlight 3 poin */}
-                    <ul className="space-y-4">
-                        {highlights.map((point, i) => (
-                            <motion.li
-                                key={i}
-                                variants={fadeInUp}
-                                initial="hidden"
-                                whileInView="visible"
-                                viewport={{ once: true }}
-                                className="flex items-start gap-3"
-                            >
-                                <span className="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-gold-500/10 flex items-center justify-center">
-                                    <Check size={12} strokeWidth={2.5} className="text-gold-500" />
-                                </span>
-                                <span className="text-neutral-600 text-sm leading-relaxed">{point}</span>
-                            </motion.li>
-                        ))}
-                    </ul>
-                </motion.div>
-
-                {/* Right — Foto placeholder */}
-                <motion.div
-                    variants={slideFromRight}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="relative order-1 lg:order-2"
-                >
-                    <div className="relative rounded-3xl overflow-hidden aspect-[4/3] bg-gradient-to-br from-primary-600 to-primary-900 flex items-center justify-center shadow-2xl">
-                        {/* Placeholder ilustrasi */}
-                        <div className="text-center text-white/30 p-8">
-                            <svg
-                                viewBox="0 0 120 100"
-                                className="w-40 h-auto mx-auto mb-4 opacity-40"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                                aria-label="Foto gedung sekolah placeholder"
-                            >
-                                <rect x="10" y="40" width="100" height="55" rx="2" fill="white" fillOpacity="0.2" />
-                                <rect x="18" y="50" width="18" height="20" rx="1" fill="white" fillOpacity="0.3" />
-                                <rect x="42" y="50" width="18" height="20" rx="1" fill="white" fillOpacity="0.3" />
-                                <rect x="66" y="50" width="18" height="20" rx="1" fill="white" fillOpacity="0.3" />
-                                <rect x="90" y="50" width="13" height="20" rx="1" fill="white" fillOpacity="0.3" />
-                                <rect x="44" y="70" width="14" height="25" rx="1" fill="white" fillOpacity="0.4" />
-                                <polygon points="10,40 60,10 110,40" fill="white" fillOpacity="0.15" />
-                                <polygon points="20,40 60,18 100,40" fill="white" fillOpacity="0.1" />
-                            </svg>
-                            <p className="text-sm font-medium text-white/50">Foto Gedung Sekolah</p>
-                        </div>
-
-                        {/* Decorative badge */}
-                        <div className="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm rounded-2xl px-5 py-3 shadow-lg">
-                            <p className="text-[10px] uppercase tracking-widest text-neutral-500 mb-1">Berdiri Sejak</p>
-                            <p className="text-2xl font-bold text-primary-600 font-sans">1982</p>
-                        </div>
-                    </div>
-
-                    {/* Gold accent border */}
-                    <div className="absolute -bottom-4 -right-4 w-32 h-32 rounded-3xl border-2 border-gold-500/30 -z-10" />
-                </motion.div>
-            </div>
-        </div>
-    </section>
-);
-
-// ---------------------------------------------------------------------------
-// Section 3 — Visi & Misi
-// ---------------------------------------------------------------------------
-const misiList = [
-    'Menyelenggarakan pendidikan berbasis nilai-nilai Islam',
-    'Mengembangkan kompetensi kejuruan sesuai kebutuhan industri',
-    'Membentuk karakter Islami yang tangguh dan berintegritas',
-    'Menjalin kemitraan dengan dunia usaha dan industri',
-    'Menciptakan lingkungan belajar yang kondusif dan inovatif',
-];
-
-const VisiMisiSection = ({ kontenVisiMisi }: { kontenVisiMisi?: Record<string, string> }) => (
-    <section className="py-20 lg:py-28 bg-neutral-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            {/* Header */}
-            <motion.div
-                variants={fadeInUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="text-center mb-14"
-            >
-                <p className="text-xs font-bold tracking-[0.2em] uppercase text-gold-500 mb-3">
-                    ARAH DAN TUJUAN
-                </p>
-                <h2 className="font-serif text-3xl lg:text-4xl font-bold text-primary-600">
-                    Visi &amp; Misi Sekolah
-                </h2>
-            </motion.div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Visi — kotak navy */}
-                <motion.div
-                    variants={scaleIn}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="relative bg-primary-900 rounded-3xl p-8 lg:p-10 overflow-hidden"
-                >
-                    {/* Subtle pattern */}
-                    <div className="absolute inset-0 opacity-[0.035]">
-                        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <pattern id="visi-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                                    <circle cx="20" cy="20" r="15" fill="none" stroke="white" strokeWidth="0.5" />
-                                    <circle cx="20" cy="20" r="8" fill="none" stroke="white" strokeWidth="0.5" />
-                                </pattern>
-                            </defs>
-                            <rect width="100%" height="100%" fill="url(#visi-pattern)" />
-                        </svg>
-                    </div>
-
-                    <div className="relative z-10">
-                        <div className="inline-flex items-center gap-2 bg-gold-500/20 border border-gold-500/30 rounded-full px-4 py-1.5 mb-6">
-                            <Star size={14} strokeWidth={1.5} className="text-gold-500" />
-                            <span className="text-xs font-bold tracking-widest uppercase text-gold-500">VISI</span>
-                        </div>
-                        <blockquote
-                            className="font-serif text-xl lg:text-2xl font-bold text-white leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: kontenVisiMisi?.visi || '"Menjadi SMK unggulan yang menghasilkan lulusan berakhlak mulia, kompeten, dan berdaya saing."' }}
-                        />
-
-                        {/* Decorative gold line */}
-                        <div className="mt-8 w-16 h-0.5 bg-gold-500" />
-                    </div>
-                </motion.div>
-
-                {/* Misi — list dengan icon gold */}
-                <motion.div
-                    variants={fadeInUp}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="bg-white rounded-3xl p-8 lg:p-10 border border-neutral-100"
-                >
-                    <div className="inline-flex items-center gap-2 bg-primary-600/10 border border-primary-600/20 rounded-full px-4 py-1.5 mb-6">
-                        <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-                        <span className="text-xs font-bold tracking-widest uppercase text-primary-600">MISI</span>
-                    </div>
-
-                    <motion.div
-                        variants={staggerContainer}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                        className="prose prose-p:text-neutral-600 prose-li:text-neutral-600 prose-ul:list-disc prose-ul:pl-5 space-y-2 max-w-none"
-                        dangerouslySetInnerHTML={{ __html: kontenVisiMisi?.misi || '' }}
-                    />
-                </motion.div>
-            </div>
-        </div>
-    </section>
-);
-
-// ---------------------------------------------------------------------------
-// Section 4 — Nilai Muhammadiyah
-// ---------------------------------------------------------------------------
-const nilaiList = [
-    {
-        icon: <Briefcase size={28} strokeWidth={1.5} className="text-gold-500" />,
-        title: 'Amal Usaha',
-        desc: 'Berkontribusi nyata untuk kemajuan umat dan bangsa melalui pendidikan vokasional yang berkualitas dan berdampak.',
-    },
-    {
-        icon: <Star size={28} strokeWidth={1.5} className="text-gold-500" />,
-        title: 'Fastabiqul Khairat',
-        desc: 'Berlomba-lomba dalam kebaikan dan prestasi, mendorong seluruh warga sekolah untuk terus unggul dan berkompetisi secara sehat.',
-    },
-    {
-        icon: <RefreshCw size={28} strokeWidth={1.5} className="text-gold-500" />,
-        title: 'Tajdid',
-        desc: 'Terus berinovasi dalam pendidikan berkualitas, mengadopsi metode pembelajaran modern tanpa kehilangan akar nilai-nilai Islam.',
-    },
-];
-
-const NilaiSection = ({ kontenNilai }: { kontenNilai?: Record<string, string> }) => (
-    <section className="py-20 lg:py-28 bg-white">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <motion.div
-                variants={fadeInUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="text-center mb-14"
-            >
-                <p className="text-xs font-bold tracking-[0.2em] uppercase text-gold-500 mb-3">
-                    LANDASAN GERAK
-                </p>
-                <h2 className="font-serif text-3xl lg:text-4xl font-bold text-primary-600 mb-4">
-                    {kontenNilai?.headline || 'Nilai-Nilai Muhammadiyah'}
-                </h2>
-                <p className="text-neutral-500 text-lg max-w-2xl mx-auto">
-                    Setiap langkah kami dilandasi oleh tiga pilar utama yang menjadi DNA gerakan Muhammadiyah.
-                </p>
-            </motion.div>
-
-            <motion.div
-                variants={staggerContainer}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            >
-                {nilaiList.map((item, i) => (
-                    <motion.div
-                        key={i}
-                        variants={scaleIn}
-                        whileHover={{ y: -6, transition: { duration: 0.25, ease: 'easeOut' } }}
-                        className="relative bg-white rounded-3xl p-8 border border-gold-500/30 hover:border-gold-500/60 hover:shadow-xl transition-all duration-300 group"
-                    >
-                        {/* Gold accent top bar */}
-                        <div className="absolute top-0 left-8 right-8 h-0.5 bg-gradient-to-r from-transparent via-gold-500 to-transparent rounded-full" />
-
-                        <div className="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mb-6 group-hover:bg-gold-500/20 transition-colors duration-300">
-                            {item.icon}
-                        </div>
-                        <h3 className="font-serif text-xl font-bold text-primary-600 mb-3">{item.title}</h3>
-                        <p className="text-neutral-500 text-sm leading-relaxed">{item.desc}</p>
-                    </motion.div>
-                ))}
-            </motion.div>
-        </div>
-    </section>
-);
-
-const OrgNodeDesktop = ({ node, isRoot = false }: { node: any; isRoot?: boolean }) => {
-    if (!node) return null;
-
-    // Untuk tablet (md-lg), sembunyikan level >= 2
-    // Class names diatur dengan tailwind: block di lg, hidden di md jika level >= 2
-    const isLevel2Plus = parseInt(node.level) >= 2;
-    const hideOnTabletClass = isLevel2Plus ? 'md:hidden lg:flex' : 'md:flex';
-
-    return (
-        <div className={`flex flex-col items-center ${!isRoot ? 'pt-6 relative' : ''} ${hideOnTabletClass}`}>
-            {!isRoot && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-6 bg-gold-500/40 hidden md:block" />
-            )}
-
-            <div className={`rounded-2xl px-5 py-4 w-60 xl:w-64 text-center border transition-all duration-200 relative z-10 ${
-                node.level === 0 || node.level === '0'
-                    ? 'bg-primary-600 border-primary-600 text-white shadow-lg shadow-primary-600/20'
-                    : 'bg-white border-neutral-100 text-neutral-900 hover:border-gold-500/50 hover:shadow-md'
-            }`}>
-                {node.foto_url && (
-                    <img src={node.foto_url} alt={node.nama} className="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-white/20 shadow-sm" />
-                )}
-                <p className={`text-[11px] font-semibold tracking-wide uppercase mb-1 ${node.level === 0 || node.level === '0' ? 'text-gold-500' : 'text-gold-500'}`}>
-                    {node.jabatan}
-                </p>
-                <p className={`text-sm font-medium leading-snug ${node.level === 0 || node.level === '0' ? 'text-white' : 'text-neutral-600'}`}>
-                    {node.nama}
-                </p>
-            </div>
-
-            {node.children && node.children.length > 0 && (
-                <div className={`hidden justify-center flex-wrap gap-4 relative pt-2 ${hideOnTabletClass}`}>
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-6 bg-gold-500/40 hidden md:block" />
-                    <div className="flex gap-4 lg:gap-6 w-full justify-center relative pt-6">
-                        {node.children.length > 1 && (
-                            <div className="absolute top-6 h-px bg-gold-500/30 z-0 hidden md:block" style={{ left: '10%', right: '10%' }} />
-                        )}
-                        {node.children.map((child: any) => (
-                            <OrgNodeDesktop key={child.id || child.jabatan} node={child} />
-                        ))}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-};
-
-const OrgNodeMobile = ({ node }: { node: any }) => {
-    if (!node) return null;
-    const levelInt = parseInt(node.level || 0);
-    return (
-        <div className={`flex flex-col text-left py-2 ${levelInt > 0 ? 'border-l-2 border-gold-500/30 pl-4 mt-2' : ''} w-full`}>
-            {node.foto_url && (
-                <img src={node.foto_url} alt={node.nama} className="w-10 h-10 rounded-full mb-2 object-cover" />
-            )}
-            <p className="text-[10px] font-semibold tracking-wider uppercase text-gold-500 mb-0.5">{node.jabatan}</p>
-            <p className="text-sm font-medium leading-snug text-neutral-600">{node.nama}</p>
-
-            {node.children && node.children.length > 0 && (
-                <div className="mt-1 flex flex-col gap-1 w-full pl-2">
-                    {node.children.map((child: any) => (
-                        <OrgNodeMobile key={child.id || child.jabatan} node={child} />
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-};
-
-const StrukturSection = ({ strukturOrganisasi }: { strukturOrganisasi?: any }) => (
-    <section className="py-20 lg:py-28 bg-neutral-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <motion.div
-                variants={fadeInUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="text-center mb-14"
-            >
-                <p className="text-xs font-bold tracking-[0.2em] uppercase text-gold-500 mb-3">
-                    ORGANISASI
-                </p>
-                <h2 className="font-serif text-3xl lg:text-4xl font-bold text-primary-600">
-                    Struktur Organisasi
-                </h2>
-            </motion.div>
-
-            <motion.div
-                variants={fadeIn}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                className="w-full overflow-x-auto pb-8"
-            >
-                {strukturOrganisasi ? (
-                    <>
-                        <div className="hidden md:flex flex-col items-center min-w-max mx-auto px-4">
-                            <OrgNodeDesktop node={strukturOrganisasi} isRoot />
-                        </div>
-                        <div className="flex md:hidden flex-col items-start w-full bg-white rounded-2xl p-6 shadow-sm border border-neutral-100">
-                            <OrgNodeMobile node={strukturOrganisasi} />
-                        </div>
-                    </>
-                ) : (
-                    <div className="text-center py-10 text-neutral-500">
-                        <p>Struktur organisasi belum dikonfigurasi.</p>
-                    </div>
-                )}
-            </motion.div>
-        </div>
-    </section>
-);
-
-// ---------------------------------------------------------------------------
-// Page Component
-// ---------------------------------------------------------------------------
 export default function Tentang({
     pengaturan,
     kontenHero,
     kontenProfil,
     kontenVisiMisi,
     kontenNilai,
-    strukturOrganisasi
+    strukturOrganisasi,
 }: TentangProps) {
-    const { locale } = usePage<SharedProps>().props;
+    const { t } = useTranslation();
+
+    const nilaiUtama = [
+        {
+            title: 'Integritas & Akhlak',
+            desc: 'Menanamkan nilai-nilai keislaman dan kejujuran sebagai pondasi utama pembentukan karakter siswa.',
+            icon: ShieldCheck,
+            color: 'bg-primary-50 text-primary-600',
+        },
+        {
+            title: 'Keunggulan Kompetensi',
+            desc: 'Fokus pada penguasaan keterampilan teknis berstandar industri dengan sertifikasi resmi nasional.',
+            icon: Award,
+            color: 'bg-gold-50 text-gold-600',
+        },
+        {
+            title: 'Inovasi & Adaptasi',
+            desc: 'Mendorong daya cipta, inovasi teknologi terapan, dan kesiapan menghadapi dinamika era digital.',
+            icon: Lightbulb,
+            color: 'bg-purple-50 text-purple-600',
+        },
+        {
+            title: 'Jiwa Wirausaha',
+            desc: 'Membina kemandirian dan etos kewirausahaan agar lulusan mampu membuka lapangan kerja baru.',
+            icon: Briefcase,
+            color: 'bg-emerald-50 text-emerald-600',
+        },
+    ];
 
     return (
         <PublicLayout>
-            <PageHero kontenHero={kontenHero} />
-            <ProfilSection kontenProfil={kontenProfil} />
-            <VisiMisiSection kontenVisiMisi={kontenVisiMisi} />
-            <NilaiSection kontenNilai={kontenNilai} />
-            <StrukturSection strukturOrganisasi={strukturOrganisasi} />
+            {/* 1. HERO SECTION */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[46vh] flex items-center py-24 lg:py-28">
+                <GeometricPattern />
+
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
+                    <motion.div
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
+                    >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <a href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </a>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Tentang Kami</span>
+                        </motion.nav>
+
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>Mengenal Lebih Dekat</span>
+                        </motion.div>
+
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                            dangerouslySetInnerHTML={{
+                                __html: kontenHero?.headline || 'Sejarah, Visi, <span class="text-gold-400">dan Misi</span> Mulia Kami',
+                            }}
+                        />
+
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
+                        >
+                            {kontenHero?.subheadline || 'Perjalanan panjang dedikasi SMK Muhammadiyah Bligo dalam mendidik generasi muda menjadi insan berakhlak karimah dan profesional di bidang teknologi & bisnis.'}
+                        </motion.p>
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* 2. PROFIL & SEJARAH SINGKAT */}
+            <section className="py-20 lg:py-28 bg-white relative">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                        <div className="lg:col-span-6 relative">
+                            <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-4/3 bg-neutral-100 border border-neutral-200">
+                                <img
+                                    src="/smuhblig/smk.jpg"
+                                    alt="Gedung Kampus SMK Muhammadiyah Bligo"
+                                    className="w-full h-full object-cover"
+                                    loading="lazy"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                                <div className="absolute bottom-6 left-6 right-6 text-white">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-gold-300">Kampus Utama</span>
+                                    <p className="text-lg font-bold">SMK Muhammadiyah Bligo Pekalongan</p>
+                                </div>
+                            </div>
+                            <div className="absolute -bottom-6 -right-6 hidden sm:flex items-center gap-4 bg-primary-900 text-white p-5 rounded-2xl shadow-xl border border-primary-700/60 max-w-xs">
+                                <Award className="w-10 h-10 text-gold-400 shrink-0" />
+                                <div>
+                                    <p className="text-xs text-white/70 uppercase tracking-wider font-semibold">Status Akreditasi</p>
+                                    <p className="text-base font-extrabold text-white">Terakreditasi A (Unggul)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-6">
+                            <span className="text-xs font-bold text-primary-600 tracking-widest uppercase font-mono block mb-2">Profil Sekolah</span>
+                            <h2
+                                className="font-serif text-3xl sm:text-4xl font-extrabold text-neutral-900 mb-6 leading-tight"
+                                style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                            >
+                                {kontenProfil?.headline || 'Membangun Masa Depan Melalui Pendidikan Vokasi Terpadu'}
+                            </h2>
+                            <div
+                                className="prose text-neutral-600 leading-relaxed text-sm sm:text-base space-y-4 font-normal"
+                                dangerouslySetInnerHTML={{
+                                    __html:
+                                        kontenProfil?.konten ||
+                                        '<p>SMK Muhammadiyah Bligo didirikan sebagai wujud komitmen Persyarikatan Muhammadiyah dalam memajukan kecerdasan bangsa dan mencetak tenaga kerja trampil yang religius di Kabupaten Pekalongan dan sekitarnya.</p><p>Dengan dukungan sarana laboratorium modern, tenaga pendidik bersertifikasi profesional, serta kemitraan erat dengan puluhan industri terkemuka, kami memastikan setiap siswa memperoleh bekal teori dan praktik yang seimbang.</p>',
+                                }}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* 3. VISI & MISI SEKOLAH */}
+            <section className="py-20 lg:py-28 bg-neutral-50 relative border-y border-neutral-200/80">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="text-center max-w-2xl mx-auto mb-16">
+                        <span className="text-xs font-bold text-primary-600 tracking-widest uppercase font-mono block mb-2">Arah & Tujuan</span>
+                        <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-neutral-900" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
+                            Visi & Misi Sekolah
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        {/* Visi with Apple-style Scrollytelling Reveal */}
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-8 sm:p-10 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                            <div className="absolute top-0 left-0 w-2.5 h-full bg-primary-600" />
+                            <div>
+                                <span className="inline-block px-3.5 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-wider mb-6">
+                                    Visi Utama
+                                </span>
+                                <div className="mb-6">
+                                    <TextRevealScroll
+                                        text="Mewujudkan Generasi Unggul, Mandiri, dan Berakhlak Karimah Berwawasan Global."
+                                        highlightWords={['Unggul', 'Berakhlak', 'Global']}
+                                        className="text-2xl sm:text-3xl font-serif text-neutral-900 leading-snug"
+                                    />
+                                </div>
+                                <p className="text-neutral-500 text-sm sm:text-base leading-relaxed pt-4 border-t border-neutral-100">
+                                    Fokus pada pembentukan manusia yang seimbang antara kecerdasan intelektual, keterampilan kerja (psikomotorik), dan keluhuran pekerti berlandaskan nilai-nilai Al-Islam dan Kemuhammadiyahan.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Misi */}
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-8 sm:p-10 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                            <div className="absolute top-0 left-0 w-2.5 h-full bg-gold-500" />
+                            <div>
+                                <span className="inline-block px-3.5 py-1 rounded-full bg-gold-50 text-gold-700 text-xs font-bold uppercase tracking-wider mb-6">
+                                    Misi Strategis
+                                </span>
+                                <ul className="space-y-4 text-neutral-700 text-sm sm:text-base">
+                                    <li className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50/60 border border-neutral-100">
+                                        <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                                        <span>Menyelenggarakan proses pembelajaran vokasi berstandar industri dengan teknologi terkini.</span>
+                                    </li>
+                                    <li className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50/60 border border-neutral-100">
+                                        <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                                        <span>Mengintegrasikan pembinaan karakter Islami dan etos kerja profesional dalam seluruh aktivitas sekolah.</span>
+                                    </li>
+                                    <li className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50/60 border border-neutral-100">
+                                        <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                                        <span>Memperluas jejaring kemitraan Teaching Factory dan BKK untuk penyerapan kerja lulusan 100%.</span>
+                                    </li>
+                                    <li className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50/60 border border-neutral-100">
+                                        <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                                        <span>Menanamkan nilai-nilai keislaman dan etika kerja luhur dalam keseharian warga sekolah.</span>
+                                    </li>
+                                    <li className="flex items-start gap-3 p-3 rounded-xl bg-neutral-50/60 border border-neutral-100">
+                                        <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                                        <span>Menumbuhkan jiwa kewirausahaan siswa melalui unit produksi dan teaching factory.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* 4. NILAI-NILAI SEKOLAH */}
+            <section className="py-20 lg:py-28 bg-white relative">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="text-center max-w-2xl mx-auto mb-16">
+                        <span className="text-xs font-bold text-primary-600 tracking-widest uppercase font-mono block mb-2">Budaya Sekolah</span>
+                        <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-neutral-900" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
+                            Nilai Inti yang Kami Junjung
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                        {nilaiUtama.map((item, idx) => {
+                            const IconC = item.icon;
+                            return (
+                                <div key={idx} className="bg-neutral-50 hover:bg-white rounded-2xl border border-neutral-200/80 hover:border-primary-300 p-6 shadow-xs hover:shadow-lg transition-all duration-300">
+                                    <div className={`w-12 h-12 rounded-xl ${item.color} flex items-center justify-center mb-4`}>
+                                        <IconC className="w-6 h-6" />
+                                    </div>
+                                    <h3 className="font-bold text-lg text-neutral-900 mb-2">{item.title}</h3>
+                                    <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">{item.desc}</p>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
         </PublicLayout>
     );
 }

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Bell, Calendar, ChevronRight, Info, AlertTriangle, AlertCircle, ArrowLeft } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { Badge } from '@/Components/UI/Badge';
 import { formatDate } from '@/lib/utils';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 
@@ -27,7 +26,7 @@ interface ShowProps {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -47,127 +46,122 @@ export default function PengumumanShow({ pengumuman, jsonLd, isPreview = false }
     const { t, i18n } = useTranslation();
     const currentLocale = (i18n.language || 'id') as 'id' | 'en';
 
-    const getBadgeVariant = (tipe: string): 'info' | 'warning' | 'danger' => {
-        if (tipe === 'urgent') return 'danger';
-        if (tipe === 'penting') return 'warning';
-        return 'info';
+    const getTipeBadge = (tipe: string) => {
+        switch (tipe) {
+            case 'urgent':
+                return {
+                    label: 'Mendesak / Urgent',
+                    icon: AlertCircle,
+                    classes: 'bg-rose-50 text-rose-700 border-rose-200/80',
+                };
+            case 'penting':
+                return {
+                    label: 'Penting',
+                    icon: AlertTriangle,
+                    classes: 'bg-amber-50 text-amber-700 border-amber-200/80',
+                };
+            default:
+                return {
+                    label: 'Informasi',
+                    icon: Info,
+                    classes: 'bg-blue-50 text-blue-700 border-blue-200/80',
+                };
+        }
     };
 
-    const getTipeIcon = (tipe: string) => {
-        if (tipe === 'urgent') return <AlertCircle className="w-4 h-4 mr-1.5" />;
-        if (tipe === 'penting') return <AlertTriangle className="w-4 h-4 mr-1.5" />;
-        return <Info className="w-4 h-4 mr-1.5" />;
-    };
-
-    const getTanggalRentang = () => {
-        if (!pengumuman.tanggal_mulai && !pengumuman.tanggal_selesai) return null;
-        if (pengumuman.tanggal_mulai && !pengumuman.tanggal_selesai) {
-            return `${t('pengumuman.valid_from')} ${formatDate(pengumuman.tanggal_mulai, currentLocale)}`;
-        }
-        if (!pengumuman.tanggal_mulai && pengumuman.tanggal_selesai) {
-            return `${t('pengumuman.valid_until')} ${formatDate(pengumuman.tanggal_selesai, currentLocale)}`;
-        }
-        return `${formatDate(pengumuman.tanggal_mulai!, currentLocale)} - ${formatDate(pengumuman.tanggal_selesai!, currentLocale)}`;
-    };
+    const badge = getTipeBadge(pengumuman.tipe);
+    const BadgeIcon = badge.icon;
 
     return (
         <PublicLayout jsonLd={jsonLd}>
+            <Head>
+                <title>{`${pengumuman.judul} — SMK Muhammadiyah Bligo`}</title>
+            </Head>
+
             {isPreview && (
-                <div className="bg-amber-500 text-white font-medium py-2.5 px-4 text-center text-sm shadow-md sticky top-0 z-50 flex items-center justify-center gap-2">
-                    <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse" />
-                    <span>{t('pengumuman.preview_mode')}</span>
+                <div className="bg-amber-500 text-white font-medium py-2 px-4 text-center text-xs sticky top-0 z-50 flex items-center justify-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                    <span>Pratinjau Mode Editor</span>
                 </div>
             )}
-            <Head title={`${pengumuman.judul} | ${t('pengumuman.page_title')}`} />
 
-            {/* HERO SECTION */}
-            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white pt-36 pb-20 overflow-hidden">
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden py-20 lg:py-28">
                 <GeometricPattern />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(201,168,76,0.15),transparent)] pointer-events-none" />
 
-                <div className="container mx-auto px-4 max-w-[1000px] relative z-1">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-4xl mx-auto px-6 sm:px-8 relative z-10 text-center">
                     <motion.div
                         variants={staggerContainer}
-                        initial="initial"
-                        animate="animate"
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col items-center"
                     >
                         {/* Breadcrumbs */}
-                        <motion.nav variants={fadeInUp} className="flex items-center space-x-2 text-sm text-white/60 mb-6" aria-label="Breadcrumb">
-                            <Link href="/" className="hover:text-white transition-colors duration-200">
-                                {t('nav.home')}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <Link href={route('pengumuman.index')} className="hover:text-white transition-colors duration-200">
-                                {t('pengumuman.breadcrumb')}
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <Link href="/pengumuman" className="hover:text-white transition-colors">
+                                Pengumuman
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <span className="text-white/90 truncate max-w-[240px]">
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium truncate max-w-[200px]">
                                 {pengumuman.judul}
                             </span>
                         </motion.nav>
 
-                        <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-3 mb-4">
-                            <Badge variant={getBadgeVariant(pengumuman.tipe)} size="md">
-                                {getTipeIcon(pengumuman.tipe)}
-                                <span className="uppercase tracking-wider font-semibold">
-                                    {pengumuman.tipe}
-                                </span>
-                            </Badge>
-
-                            {getTanggalRentang() && (
-                                <div className="flex items-center text-sm text-white/80 bg-white/10 px-3 py-1 rounded-full backdrop-blur-sm">
-                                    <Calendar className="w-4 h-4 mr-1.5 text-gold-400" />
-                                    <span>{getTanggalRentang()}</span>
-                                </div>
-                            )}
+                        <motion.div variants={fadeInUp} className="mb-4">
+                            <span className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border ${badge.classes} bg-white shadow-xs`}>
+                                <BadgeIcon className="w-3.5 h-3.5" />
+                                {badge.label}
+                            </span>
                         </motion.div>
 
-                        <motion.h1 variants={fadeInUp} className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.2] mb-6 tracking-tight max-w-3xl"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
                             {pengumuman.judul}
                         </motion.h1>
+
+                        <motion.div variants={fadeInUp} className="flex items-center gap-2 text-xs text-white/70">
+                            <Calendar className="w-3.5 h-3.5 text-gold-400" />
+                            <span>Diterbitkan: {formatDate(pengumuman.created_at, currentLocale)}</span>
+                        </motion.div>
                     </motion.div>
                 </div>
-
-                <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
             </section>
 
-            {/* CONTENT DETAIL */}
-            <div className="pt-12 pb-24 bg-neutral-50 min-h-screen">
-                <div className="container mx-auto px-4 max-w-[1000px]">
-                    <div className="mb-6">
-                        <Link
-                            href={route('pengumuman.index')}
-                            className="inline-flex items-center text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors"
-                        >
-                            <ArrowLeft className="w-4 h-4 mr-1.5" />
-                            <span>{t('pengumuman.back_to_all')}</span>
-                        </Link>
+            {/* Maklumat Body */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-4xl mx-auto px-6 sm:px-8">
+                    <div className="bg-white rounded-3xl border border-neutral-200/90 p-8 sm:p-12 shadow-sm mb-8">
+                        <div
+                            className="prose prose-sm sm:prose-base text-neutral-800 leading-relaxed font-sans font-normal"
+                            dangerouslySetInnerHTML={{ __html: pengumuman.konten }}
+                        />
                     </div>
 
-                    <article className="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm border border-neutral-200">
-                        {/* Divider Gold */}
-                        <div className="w-16 h-1 bg-gold-500 mb-8 rounded-full" />
-
-                        {/* Konten HTML */}
-                        <div
-                            className="prose prose-base sm:prose-lg max-w-none prose-headings:font-serif prose-headings:text-neutral-900 prose-a:text-primary-600 hover:prose-a:text-primary-700 focus:outline-none leading-relaxed"
-                            dangerouslySetInnerHTML={{ __html: pengumuman.konten || '' }}
-                        />
-
-                        {/* Footer Pengumuman */}
-                        <div className="mt-12 pt-6 border-t border-neutral-100 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-neutral-400 gap-2">
-                            <span>
-                                {t('pengumuman.published_by')}
-                            </span>
-                            {pengumuman.created_at && (
-                                <span>
-                                    {t('pengumuman.created_at')} {formatDate(pengumuman.created_at, currentLocale)}
-                                </span>
-                            )}
-                        </div>
-                    </article>
+                    <div className="text-center">
+                        <Link
+                            href="/pengumuman"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-semibold transition-colors"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Kembali ke Daftar Pengumuman</span>
+                        </Link>
+                    </div>
                 </div>
-            </div>
+            </section>
         </PublicLayout>
     );
 }

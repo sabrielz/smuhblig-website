@@ -1,15 +1,14 @@
 import { useState, FormEvent } from 'react';
-import { Head, router } from '@inertiajs/react';
-import { useTranslation, Trans } from 'react-i18next';
+import { Head, router, Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Search, SearchX, ArrowRight, BookOpen, Layers, Bell, Calendar } from 'lucide-react';
+import { Search, SearchX, ArrowRight, BookOpen, Layers, Bell, Calendar, ChevronRight, Sparkles } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { cn } from '@/lib/utils';
-import { fadeInUp, staggerContainer, slideFromLeft } from '@/lib/motion';
+import { fadeInUp, staggerContainer } from '@/lib/motion';
 import { Pagination } from '@/Components/UI/Pagination';
 import type { SharedProps } from '@/types';
 
-// Interfaces for our specific search result payloads
 interface JurusanResult {
     id: string;
     slug: string;
@@ -57,6 +56,7 @@ interface PaginatedArtikel {
     current_page: number;
     last_page: number;
     total: number;
+    links?: any[];
 }
 
 interface PencarianProps extends SharedProps {
@@ -71,6 +71,22 @@ interface PencarianProps extends SharedProps {
     totalHasil: number;
 }
 
+const GeometricPattern = () => (
+    <svg
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        <defs>
+            <pattern id="geo-pattern-pencarian" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+                <circle cx="40" cy="40" r="28" fill="none" stroke="white" strokeWidth="1" />
+                <polygon points="40,12 68,40 40,68 12,40" fill="none" stroke="white" strokeWidth="0.8" />
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#geo-pattern-pencarian)" />
+    </svg>
+);
+
 export default function Pencarian({
     keyword,
     type,
@@ -78,444 +94,259 @@ export default function Pencarian({
     totalHasil,
 }: PencarianProps) {
     const { t } = useTranslation();
-    const [searchQuery, setSearchQuery] = useState(keyword);
-    const [activeTab, setActiveTab] = useState<'semua' | 'artikel' | 'jurusan' | 'pengumuman' | 'agenda'>(type);
+    const [searchVal, setSearchVal] = useState(keyword || '');
 
-    const handleSearch = (e?: FormEvent) => {
-        if (e) e.preventDefault();
+    const handleSearch = (e: FormEvent) => {
+        e.preventDefault();
         router.get(
-            '/pencarian',
-            { q: searchQuery, type: activeTab },
+            route('pencarian.index'),
+            { q: searchVal, type },
             { preserveState: true }
         );
     };
 
-    const handleTabChange = (newTab: 'semua' | 'artikel' | 'jurusan' | 'pengumuman' | 'agenda') => {
-        setActiveTab(newTab);
+    const handleTypeChange = (newType: string) => {
         router.get(
-            '/pencarian',
-            { q: keyword, type: newTab },
+            route('pencarian.index'),
+            { q: searchVal, type: newType },
             { preserveState: true }
         );
     };
-
-    const handlePageChange = (page: number) => {
-        router.get(
-            '/pencarian',
-            { q: keyword, type: activeTab, page },
-            { preserveState: true, preserveScroll: true }
-        );
-    };
-
-    const hasResults = totalHasil > 0;
 
     return (
         <PublicLayout>
             <Head>
-                <title>{`Pencarian: ${keyword} | SMK Muhammadiyah Bligo`}</title>
+                <title>{keyword ? `Hasil Pencarian: "${keyword}"` : 'Pencarian Informasi'} — SMK Muhammadiyah Bligo</title>
             </Head>
 
-            {/* Header Section */}
-            <section className="bg-primary-900 pt-32 pb-16 lg:pt-40 lg:pb-24 overflow-hidden relative">
-                {/* Background Pattern */}
-                <div className="absolute inset-0 opacity-10 pointer-events-none">
-                    <svg
-                        className="h-full w-full"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                    >
-                        <path
-                            d="M0,100 L100,0 L100,100 Z"
-                            fill="currentColor"
-                            className="text-gold-500"
-                        />
-                    </svg>
-                </div>
+            {/* Hero Header with Search Bar */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[46vh] flex items-center py-24 lg:py-28">
+                <GeometricPattern />
 
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-4xl">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
                     <motion.div
                         variants={staggerContainer}
-                        initial="initial"
-                        animate="animate"
-                        className="text-center"
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
                     >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Pencarian</span>
+                        </motion.nav>
+
                         <motion.h1
                             variants={fadeInUp}
-                            className="text-3xl md:text-5xl font-bold text-white mb-8 tracking-tight"
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
                         >
-                            {t('pencarian.headline')}
+                            Pencarian Cepat Informasi
                         </motion.h1>
 
-                        {/* Search Input Box */}
+                        {/* Search Bar Form */}
                         <motion.form
                             variants={fadeInUp}
                             onSubmit={handleSearch}
-                            className="relative max-w-2xl mx-auto mb-8"
+                            className="relative max-w-2xl mt-4"
                         >
                             <input
                                 type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder={t('pencarian.search_placeholder')}
-                                className="w-full bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl py-4 pl-6 pr-16 text-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all shadow-lg"
+                                value={searchVal}
+                                onChange={(e) => setSearchVal(e.target.value)}
+                                placeholder="Ketik kata kunci artikel, jurusan, atau agenda..."
+                                className="w-full pl-12 pr-32 py-4 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-neutral-900 placeholder:text-white/60 focus:placeholder:text-neutral-400 border border-white/20 focus:border-gold-400 focus:outline-none focus:ring-4 focus:ring-gold-400/25 transition-all text-sm sm:text-base backdrop-blur-md shadow-lg"
                             />
+                            <Search className="w-5 h-5 text-white/70 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <button
                                 type="submit"
-                                className="absolute right-2 top-2 bottom-2 bg-gold-500 text-white p-3 rounded-xl hover:bg-gold-600 transition-colors shadow-sm"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-neutral-950 font-bold text-xs sm:text-sm transition-colors shadow-xs"
                             >
-                                <Search className="w-5 h-5" />
+                                Cari
                             </button>
                         </motion.form>
-
-                        {/* Filter Tabs */}
-                        <motion.div
-                            variants={fadeInUp}
-                            className="flex items-center justify-center gap-2 overflow-x-auto pb-2 scrollbar-none"
-                        >
-                            {(['semua', 'artikel', 'jurusan', 'pengumuman', 'agenda'] as const).map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => handleTabChange(tab)}
-                                    className={cn(
-                                        'px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-300',
-                                        activeTab === tab
-                                            ? 'bg-white text-primary-900 shadow-md'
-                                            : 'bg-white/10 text-white/80 hover:bg-white/20 hover:text-white'
-                                    )}
-                                >
-                                    {tab === 'semua' ? t('pencarian.tab_all')
-                                        : tab === 'artikel' ? t('pencarian.tab_article')
-                                            : tab === 'jurusan' ? t('pencarian.tab_program')
-                                                : tab === 'pengumuman' ? t('pencarian.tab_announcement')
-                                                    : t('pencarian.tab_event')}
-                                </button>
-                            ))}
-                        </motion.div>
-
-                        <motion.p variants={fadeInUp} className="mt-8 text-white/70 text-sm">
-                            <Trans
-                                i18nKey="pencarian.showing_results"
-                                values={{ total: totalHasil, keyword }}
-                                components={{
-                                    1: <strong className="text-white" />,
-                                    3: <strong className="text-gold-500" />
-                                }}
-                            />
-                        </motion.p>
                     </motion.div>
                 </div>
             </section>
 
+            {/* Filter Types Pill Bar */}
+            <section className="py-6 bg-white border-b border-neutral-200/80 sticky top-16 z-30 shadow-xs">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 custom-scrollbar">
+                        {(['semua', 'artikel', 'jurusan', 'pengumuman', 'agenda'] as const).map((tVal) => (
+                            <button
+                                key={tVal}
+                                onClick={() => handleTypeChange(tVal)}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 capitalize ${
+                                    type === tVal
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
+                            >
+                                {tVal}
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className="text-xs text-neutral-500 font-medium hidden sm:block">
+                        Ditemukan <strong className="text-neutral-900">{totalHasil}</strong> hasil
+                    </p>
+                </div>
+            </section>
+
             {/* Results Section */}
-            <section className="py-16 bg-gray-50 min-h-[50vh]">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
-
-                    {!hasResults ? (
-                        /* Empty State */
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100 max-w-2xl mx-auto"
-                        >
-                            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-50 text-red-400 mb-6">
-                                <SearchX className="w-10 h-10" />
-                            </div>
-                            <h3 className="text-2xl font-bold text-neutral-900 mb-3">
-                                {t('pencarian.not_found_title')}
-                            </h3>
-                            <p className="text-gray-500 mb-8 max-w-md mx-auto">
-                                {t('pencarian.not_found_desc', { keyword })}
-                            </p>
-
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                <button
-                                    onClick={() => router.get('/berita')}
-                                    className="px-6 py-3 rounded-xl bg-primary-600/5 text-primary-600 font-semibold hover:bg-primary-600/10 transition-colors flex items-center gap-2"
-                                >
-                                    <BookOpen className="w-5 h-5" />
-                                    {t('pencarian.view_all_articles')}
-                                </button>
-                                <button
-                                    onClick={() => router.get('/jurusan')}
-                                    className="px-6 py-3 rounded-xl bg-gold-500/10 text-gold-600 font-semibold hover:bg-gold-500/20 transition-colors flex items-center gap-2"
-                                >
-                                    <Layers className="w-5 h-5" />
-                                    {t('pencarian.view_all_programs')}
-                                </button>
-                            </div>
-                        </motion.div>
-                    ) : (
-                        <div className="space-y-16">
-
-                            {/* JURUSAN RESULTS */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-5xl mx-auto px-6 sm:px-8">
+                    {totalHasil > 0 ? (
+                        <div className="space-y-10">
+                            {/* Jurusan Results */}
                             {hasil.jurusan && hasil.jurusan.length > 0 && (
-                                <motion.div
-                                    variants={staggerContainer}
-                                    initial="initial"
-                                    whileInView="animate"
-                                    viewport={{ once: true }}
-                                >
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-8">
-                                        <Layers className="w-6 h-6 text-gold-500" />
-                                        <h2 className="text-2xl font-bold text-neutral-900 font-serif">
-                                            {t('pencarian.heading_programs')}
-                                        </h2>
-                                        <span className="bg-primary-600/10 text-primary-600 font-semibold text-xs py-1 px-3 rounded-full ml-2">
-                                            {hasil.jurusan.length} {t('pencarian.results_count')}
-                                        </span>
-                                    </motion.div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="space-y-4">
+                                    <h2 className="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                        <Layers className="w-4 h-4 text-primary-600" />
+                                        Program Keahlian ({hasil.jurusan.length})
+                                    </h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         {hasil.jurusan.map((j) => (
-                                            <motion.a
-                                                href={`/jurusan/${j.slug}`}
+                                            <Link
                                                 key={j.id}
-                                                variants={fadeInUp}
-                                                className="group flex flex-col bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300"
+                                                href={`/jurusan/${j.slug}`}
+                                                className="p-5 bg-white rounded-2xl border border-neutral-200/90 shadow-xs hover:shadow-md hover:border-primary-300 transition-all flex items-start gap-4"
                                             >
-                                                <div className="relative h-40 w-full overflow-hidden">
-                                                    <img
-                                                        src={j.thumbnail}
-                                                        alt={j.nama || j.kode}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                                                    <div className="absolute bottom-4 left-4 right-4">
-                                                        <span className="inline-block bg-gold-500 text-white text-[10px] uppercase font-bold tracking-widest px-2 py-1 rounded mb-2">
-                                                            {j.kode}
-                                                        </span>
-                                                        <h3
-                                                            className="text-white font-bold text-lg leading-tight line-clamp-1 group-hover:text-gold-500 transition-colors"
-                                                            dangerouslySetInnerHTML={{ __html: j.nama }}
-                                                        />
-                                                    </div>
+                                                <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center font-bold text-xs shrink-0">
+                                                    {j.kode}
                                                 </div>
-                                                <div className="p-4 flex-1 flex flex-col justify-between">
-                                                    <p
-                                                        className="text-gray-600 text-sm line-clamp-2 mb-4"
-                                                        dangerouslySetInnerHTML={{ __html: j.deskripsi_singkat }}
-                                                    />
-                                                    <span className="text-primary-600 text-sm font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
-                                                        {t('pencarian.view_detail')} <ArrowRight className="w-4 h-4" />
-                                                    </span>
+                                                <div>
+                                                    <h3 className="font-bold text-sm text-neutral-900 hover:text-primary-600 transition-colors">
+                                                        {j.nama}
+                                                    </h3>
+                                                    <p className="text-xs text-neutral-500 mt-1 line-clamp-2">
+                                                        {j.deskripsi_singkat}
+                                                    </p>
                                                 </div>
-                                            </motion.a>
+                                            </Link>
                                         ))}
                                     </div>
-                                </motion.div>
+                                </div>
                             )}
 
-                            {/* Divider if exists */}
-                            {hasil.jurusan?.length > 0 && (hasil.pengumuman?.length ?? 0) > 0 && (
-                                <hr className="border-gray-200" />
-                            )}
-
-                            {/* PENGUMUMAN RESULTS */}
-                            {hasil.pengumuman && hasil.pengumuman.length > 0 && (
-                                <motion.div
-                                    variants={staggerContainer}
-                                    initial="initial"
-                                    whileInView="animate"
-                                    viewport={{ once: true }}
-                                >
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-6">
-                                        <Bell className="w-6 h-6 text-gold-500" />
-                                        <h2 className="text-2xl font-bold text-neutral-900 font-serif">
-                                            {t('pencarian.heading_announcements')}
-                                        </h2>
-                                        <span className="bg-primary-600/10 text-primary-600 font-semibold text-xs py-1 px-3 rounded-full ml-2">
-                                            {hasil.pengumuman.length} {t('pencarian.results_count')}
-                                        </span>
-                                    </motion.div>
-
-                                    <div className="flex flex-col gap-4">
-                                        {hasil.pengumuman.map((item) => (
-                                            <motion.div
-                                                key={item.id}
-                                                variants={fadeInUp}
-                                                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300"
-                                            >
-                                                <div className="flex items-center gap-2 mb-2">
-                                                    <span className={cn(
-                                                        'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded',
-                                                        item.tipe === 'urgent'
-                                                            ? 'bg-red-100 text-red-700'
-                                                            : item.tipe === 'penting'
-                                                                ? 'bg-amber-100 text-amber-700'
-                                                                : 'bg-blue-100 text-blue-700'
-                                                    )}>
-                                                        {item.tipe}
-                                                    </span>
-                                                    {item.tanggal_mulai && (
-                                                        <span className="text-gray-400 text-xs">
-                                                            {item.tanggal_mulai}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <h3
-                                                    className="text-lg font-bold text-neutral-900 mb-2"
-                                                    dangerouslySetInnerHTML={{ __html: item.judul }}
-                                                />
-                                                <p
-                                                    className="text-gray-600 text-sm line-clamp-3 leading-relaxed"
-                                                    dangerouslySetInnerHTML={{ __html: item.konten }}
-                                                />
-                                            </motion.div>
-                                        ))}
-                                    </div>
-                                </motion.div>
-                            )}
-
-                            {/* Divider if exists */}
-                            {((hasil.jurusan?.length > 0 || (hasil.pengumuman?.length ?? 0) > 0)) && (hasil.agenda?.length ?? 0) > 0 && (
-                                <hr className="border-gray-200" />
-                            )}
-
-                            {/* AGENDA RESULTS */}
-                            {hasil.agenda && hasil.agenda.length > 0 && (
-                                <motion.div
-                                    variants={staggerContainer}
-                                    initial="initial"
-                                    whileInView="animate"
-                                    viewport={{ once: true }}
-                                >
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-6">
-                                        <Calendar className="w-6 h-6 text-gold-500" />
-                                        <h2 className="text-2xl font-bold text-neutral-900 font-serif">
-                                            {t('pencarian.heading_events')}
-                                        </h2>
-                                        <span className="bg-primary-600/10 text-primary-600 font-semibold text-xs py-1 px-3 rounded-full ml-2">
-                                            {hasil.agenda.length} {t('pencarian.results_count')}
-                                        </span>
-                                    </motion.div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {hasil.agenda.map((item) => (
-                                            <motion.a
-                                                href={`/agenda/${item.slug}`}
-                                                key={item.id}
-                                                variants={fadeInUp}
-                                                className="group bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300 flex flex-col justify-between"
+                            {/* Artikel Results */}
+                            {hasil.artikel && hasil.artikel.data.length > 0 && (
+                                <div className="space-y-4">
+                                    <h2 className="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                        <BookOpen className="w-4 h-4 text-primary-600" />
+                                        Artikel & Berita ({hasil.artikel.total})
+                                    </h2>
+                                    <div className="space-y-4">
+                                        {hasil.artikel.data.map((art) => (
+                                            <div
+                                                key={art.id}
+                                                className="p-5 bg-white rounded-2xl border border-neutral-200/90 shadow-xs hover:shadow-md hover:border-primary-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                             >
                                                 <div>
-                                                    <div className="flex items-center justify-between gap-2 mb-3">
-                                                        <span
-                                                            className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-white"
-                                                            style={{ backgroundColor: item.warna || 'var(--color-primary-600)' }}
-                                                        >
-                                                            {item.tipe || 'Agenda'}
-                                                        </span>
-                                                        {item.tanggal_mulai && (
-                                                            <span className="text-gray-400 text-xs">
-                                                                {item.tanggal_mulai} {item.tanggal_selesai ? `- ${item.tanggal_selesai}` : ''}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <h3
-                                                        className="text-lg font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors"
-                                                        dangerouslySetInnerHTML={{ __html: item.judul }}
-                                                    />
-                                                    {item.deskripsi && (
-                                                        <p
-                                                            className="text-gray-600 text-sm line-clamp-2 leading-relaxed mb-3"
-                                                            dangerouslySetInnerHTML={{ __html: item.deskripsi }}
-                                                        />
-                                                    )}
-                                                    {item.lokasi && (
-                                                        <p
-                                                            className="text-gray-400 text-xs line-clamp-1 mb-4"
-                                                            dangerouslySetInnerHTML={{ __html: `📍 ${item.lokasi}` }}
-                                                        />
-                                                    )}
-                                                </div>
-                                                <span className="text-primary-600 text-sm font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
-                                                    {t('pencarian.event_detail')} <ArrowRight className="w-4 h-4" />
-                                                </span>
-                                            </motion.a>
-                                        ))}
-                                    </div>
-                                </motion.div>
-                            )}
-
-                            {/* Divider if both exist */}
-                            {(hasil.jurusan?.length > 0 || (hasil.pengumuman?.length ?? 0) > 0 || (hasil.agenda?.length ?? 0) > 0) && (hasil.artikel?.data?.length ?? 0) > 0 && (
-                                <hr className="border-gray-200" />
-                            )}
-
-                            {/* ARTIKEL RESULTS */}
-                            {hasil.artikel && hasil.artikel.data.length > 0 && (
-                                <motion.div
-                                    variants={staggerContainer}
-                                    initial="initial"
-                                    whileInView="animate"
-                                    viewport={{ once: true }}
-                                >
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-3 mb-8">
-                                        <BookOpen className="w-6 h-6 text-gold-500" />
-                                        <h2 className="text-2xl font-bold text-neutral-900 font-serif">
-                                            {t('pencarian.heading_articles')}
-                                        </h2>
-                                        <span className="bg-primary-600/10 text-primary-600 font-semibold text-xs py-1 px-3 rounded-full ml-2">
-                                            {hasil.artikel.total} {t('pencarian.results_count')}
-                                        </span>
-                                    </motion.div>
-
-                                    <div className="flex flex-col gap-6">
-                                        {hasil.artikel.data.map((artikel) => (
-                                            <motion.a
-                                                href={`/berita/${artikel.slug}`}
-                                                key={artikel.id}
-                                                variants={slideFromLeft}
-                                                className="group flex flex-col sm:flex-row bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-xl transition-shadow duration-300"
-                                            >
-                                                <div className="sm:w-1/3 lg:w-1/4 h-48 sm:h-auto relative overflow-hidden flex-shrink-0">
-                                                    <img
-                                                        src={artikel.thumbnail}
-                                                        alt={artikel.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-primary-600 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">
-                                                        {artikel.category.name}
-                                                    </div>
-                                                </div>
-                                                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-center">
-                                                    <span className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-2 block">
-                                                        {artikel.published_at}
+                                                    <span className="text-[11px] font-bold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full">
+                                                        {art.category?.name || 'Berita'}
                                                     </span>
-                                                    <h3
-                                                        className="text-xl md:text-2xl font-bold text-neutral-900 mb-3 group-hover:text-primary-600 transition-colors"
-                                                        dangerouslySetInnerHTML={{ __html: artikel.title }}
-                                                    />
-                                                    <p
-                                                        className="text-gray-600 mb-4 line-clamp-2 md:line-clamp-3 leading-relaxed"
-                                                        dangerouslySetInnerHTML={{ __html: artikel.excerpt }}
-                                                    />
-                                                    <div className="mt-auto">
-                                                        <span className="text-gold-500 text-sm font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
-                                                            {t('pencarian.read_more')} <ArrowRight className="w-4 h-4" />
-                                                        </span>
-                                                    </div>
+                                                    <h3 className="font-bold text-base text-neutral-900 hover:text-primary-600 transition-colors mt-2">
+                                                        <Link href={`/berita/${art.slug}`}>
+                                                            {art.title}
+                                                        </Link>
+                                                    </h3>
+                                                    <p className="text-xs text-neutral-500 mt-1 line-clamp-2">
+                                                        {art.excerpt}
+                                                    </p>
                                                 </div>
-                                            </motion.a>
+                                                <Link
+                                                    href={`/berita/${art.slug}`}
+                                                    className="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-primary-600 text-neutral-700 hover:text-white text-xs font-semibold shrink-0 transition-colors inline-flex items-center gap-1 self-start sm:self-center"
+                                                >
+                                                    Baca
+                                                    <ArrowRight className="w-3.5 h-3.5" />
+                                                </Link>
+                                            </div>
                                         ))}
                                     </div>
-
-                                    {/* Pagination for Artikel */}
                                     {hasil.artikel.last_page > 1 && (
-                                        <div className="mt-12 flex justify-center">
-                                            <Pagination
-                                                currentPage={hasil.artikel.current_page}
-                                                totalPages={hasil.artikel.last_page}
-                                                onPageChange={handlePageChange}
-                                            />
+                                        <div className="pt-4 flex justify-center">
+                                            <Pagination links={hasil.artikel.links || []} />
                                         </div>
                                     )}
-                                </motion.div>
+                                </div>
                             )}
 
+                            {/* Pengumuman Results */}
+                            {hasil.pengumuman && hasil.pengumuman.length > 0 && (
+                                <div className="space-y-4">
+                                    <h2 className="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                        <Bell className="w-4 h-4 text-primary-600" />
+                                        Pengumuman ({hasil.pengumuman.length})
+                                    </h2>
+                                    <div className="space-y-4">
+                                        {hasil.pengumuman.map((peng) => (
+                                            <Link
+                                                key={peng.id}
+                                                href={`/pengumuman/${peng.slug}`}
+                                                className="p-5 bg-white rounded-2xl border border-neutral-200/90 shadow-xs hover:shadow-md hover:border-primary-300 transition-all block"
+                                            >
+                                                <h3 className="font-bold text-base text-neutral-900 hover:text-primary-600 transition-colors">
+                                                    {peng.judul}
+                                                </h3>
+                                                <p className="text-xs text-neutral-500 mt-1 line-clamp-2">
+                                                    {peng.konten.replace(/<[^>]*>?/gm, '')}
+                                                </p>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Agenda Results */}
+                            {hasil.agenda && hasil.agenda.length > 0 && (
+                                <div className="space-y-4">
+                                    <h2 className="text-base font-bold text-neutral-900 flex items-center gap-2">
+                                        <Calendar className="w-4 h-4 text-primary-600" />
+                                        Agenda ({hasil.agenda.length})
+                                    </h2>
+                                    <div className="space-y-4">
+                                        {hasil.agenda.map((ag) => (
+                                            <Link
+                                                key={ag.id}
+                                                href={`/agenda/${ag.slug}`}
+                                                className="p-5 bg-white rounded-2xl border border-neutral-200/90 shadow-xs hover:shadow-md hover:border-primary-300 transition-all block"
+                                            >
+                                                <h3 className="font-bold text-base text-neutral-900 hover:text-primary-600 transition-colors">
+                                                    {ag.judul}
+                                                </h3>
+                                                {ag.lokasi && (
+                                                    <p className="text-xs text-neutral-500 mt-1">
+                                                        Lokasi: {ag.lokasi}
+                                                    </p>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <SearchX className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Hasil Tidak Ditemukan</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Tidak ada data yang cocok dengan kata kunci "{keyword}". Coba gunakan kata kunci yang lebih umum.
+                            </p>
                         </div>
                     )}
-
                 </div>
             </section>
         </PublicLayout>

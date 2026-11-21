@@ -36,37 +36,60 @@ export default function JurusanOverview({ jurusan }: JurusanOverviewProps) {
                                 </motion.p>
                             )}
 
-                            <motion.div variants={staggerContainer} className="flex flex-col sm:flex-row gap-6">
+                            <motion.div variants={staggerContainer} className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                                 {jurusan.akreditasi && (
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-4 pl-4 border-l-4" style={{ borderColor: jurusan.color_start }}>
-                                        <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
+                                    <motion.div
+                                        variants={fadeInUp}
+                                        whileHover={{ y: -2 }}
+                                        className="flex items-center gap-4 p-4 rounded-2xl bg-neutral-50/80 border border-neutral-200/60 shadow-2xs"
+                                    >
+                                        <div
+                                            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                                            style={{ backgroundColor: `${jurusan.color_start}15`, color: jurusan.color_start }}
+                                        >
                                             <Award className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <div className="text-xs text-gray-500 font-medium tracking-wide uppercase">Akreditasi</div>
-                                            <div className="text-lg font-bold text-gray-900">{jurusan.akreditasi}</div>
+                                            <div className="text-[11px] text-neutral-500 font-semibold tracking-wider uppercase">Akreditasi</div>
+                                            <div className="text-lg font-bold text-neutral-900">{jurusan.akreditasi}</div>
                                         </div>
                                     </motion.div>
                                 )}
                                 {jurusan.lama_pendidikan && (
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-4 pl-4 border-l-4" style={{ borderColor: jurusan.color_start }}>
-                                        <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
+                                    <motion.div
+                                        variants={fadeInUp}
+                                        whileHover={{ y: -2 }}
+                                        className="flex items-center gap-4 p-4 rounded-2xl bg-neutral-50/80 border border-neutral-200/60 shadow-2xs"
+                                    >
+                                        <div
+                                            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                                            style={{ backgroundColor: `${jurusan.color_start}15`, color: jurusan.color_start }}
+                                        >
                                             <Clock className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <div className="text-xs text-gray-500 font-medium tracking-wide uppercase">Lama Pendidikan</div>
-                                            <div className="text-lg font-bold text-gray-900">{jurusan.lama_pendidikan}</div>
+                                            <div className="text-[11px] text-neutral-500 font-semibold tracking-wider uppercase">Lama Belajar</div>
+                                            <div className="text-lg font-bold text-neutral-900">{jurusan.lama_pendidikan}</div>
                                         </div>
                                     </motion.div>
                                 )}
                                 {jurusan.total_siswa > 0 && (
-                                    <motion.div variants={fadeInUp} className="flex items-center gap-4 pl-4 border-l-4" style={{ borderColor: jurusan.color_start }}>
-                                        <div className="w-12 h-12 rounded-full bg-gray-50 flex items-center justify-center text-gray-700">
+                                    <motion.div
+                                        variants={fadeInUp}
+                                        whileHover={{ y: -2 }}
+                                        className="flex items-center gap-4 p-4 rounded-2xl bg-neutral-50/80 border border-neutral-200/60 shadow-2xs"
+                                    >
+                                        <div
+                                            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                                            style={{ backgroundColor: `${jurusan.color_start}15`, color: jurusan.color_start }}
+                                        >
                                             <Users className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <div className="text-xs text-gray-500 font-medium tracking-wide uppercase">Total Siswa</div>
-                                            <div className="text-lg font-bold text-gray-900">{jurusan.total_siswa} <span className="text-sm font-normal text-gray-500">Siswa Aktif</span></div>
+                                            <div className="text-[11px] text-neutral-500 font-semibold tracking-wider uppercase">Total Siswa</div>
+                                            <div className="text-lg font-bold text-neutral-900">
+                                                {jurusan.total_siswa} <span className="text-xs font-normal text-neutral-500">Siswa</span>
+                                            </div>
                                         </div>
                                     </motion.div>
                                 )}
@@ -80,15 +103,26 @@ export default function JurusanOverview({ jurusan }: JurusanOverviewProps) {
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true }}
-                            className="relative rounded-2xl overflow-hidden aspect-[4/5] shadow-2xl"
+                            whileHover={{ scale: 1.015 }}
+                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                            className="relative rounded-3xl overflow-hidden aspect-[4/5] shadow-2xl border-4 border-white/80 group"
                         >
                             {jurusan.cover_image ? (
-                                <img src={jurusan.cover_image} alt={jurusan.nama} className="w-full h-full object-cover" />
+                                <img
+                                    src={jurusan.cover_image}
+                                    alt={jurusan.nama}
+                                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center" style={{ background: `linear-gradient(-45deg, ${jurusan.color_start}, ${jurusan.color_end})` }}>
                                     {resolveIcon(jurusan.icon_name, 120, "text-white/20")}
                                 </div>
                             )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                                <span className="text-white text-sm font-semibold tracking-wide">
+                                    Dokumentasi Kegiatan {jurusan.kode}
+                                </span>
+                            </div>
                         </motion.div>
                     </div>
                 </div>

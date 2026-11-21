@@ -3,12 +3,12 @@ import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { ArticleCard } from '@/Components/UI/ArticleCard';
-import { Badge } from '@/Components/UI/Badge';
-import { CalendarIcon, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronRight, User, Tag, Share2, ArrowLeft, Clock } from 'lucide-react';
 import { ShareButtons } from '@/Components/UI/ShareButtons';
 import { ResponsiveImage } from '@/Components/UI/ResponsiveImage';
 import { motion } from 'framer-motion';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
+
 interface ShowProps {
     article: {
         id: number;
@@ -45,243 +45,210 @@ interface ShowProps {
     isPreview?: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Geometric Pattern SVG (Islamic-inspired, very subtle)
-// ---------------------------------------------------------------------------
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
         <defs>
-            <pattern id="geo-pattern-tentang" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
-                <polygon points="40,4 76,22 76,58 40,76 4,58 4,22" fill="none" stroke="white" strokeWidth="1" />
-                <polygon points="40,16 64,28 64,52 40,64 16,52 16,28" fill="none" stroke="white" strokeWidth="0.5" />
-                <line x1="40" y1="4" x2="40" y2="76" stroke="white" strokeWidth="0.3" />
-                <line x1="4" y1="40" x2="76" y2="40" stroke="white" strokeWidth="0.3" />
+            <pattern id="geo-pattern-article" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
+                <circle cx="40" cy="40" r="28" fill="none" stroke="white" strokeWidth="1" />
+                <polygon points="40,12 68,40 40,68 12,40" fill="none" stroke="white" strokeWidth="0.8" />
             </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#geo-pattern-tentang)" />
+        <rect width="100%" height="100%" fill="url(#geo-pattern-article)" />
     </svg>
 );
 
-export default function BeritaShow({ article, relatedArticles, categories, jsonLd, isPreview = false }: ShowProps) {
+export default function BeritaShow({
+    article,
+    relatedArticles,
+    categories,
+    jsonLd,
+    isPreview = false,
+}: ShowProps) {
     const { t } = useTranslation();
-
-    // Estimasi waktu baca dari jumlah kata konten (asumsi 200 kata/menit)
-    const getReadingTime = (content: string) => {
-        const text = content.replace(/<[^>]+>/g, ' ');
-        const wordCount = text.trim().split(/\s+/).length;
-        const time = Math.ceil(wordCount / 200);
-        return time < 1 ? 1 : time;
-    };
 
     return (
         <PublicLayout jsonLd={jsonLd}>
-            {isPreview && (
-                <div className="bg-amber-500 text-white font-medium py-2.5 px-4 text-center text-sm shadow-md sticky top-0 z-50 flex items-center justify-center gap-2">
-                    <span className="inline-block w-2 h-2 rounded-full bg-white animate-pulse" />
-                    <span>{t('berita.preview_mode')}</span>
-                </div>
-            )}
             <Head>
-                <title>{`${article.title} - ${t('berita.page_title')} SMK Muhammadiyah Bligo`}</title>
+                <title>{`${article.title} — SMK Muhammadiyah Bligo`}</title>
                 <meta name="description" content={article.excerpt} />
-                <meta property="og:image" content={article.thumbnail} />
             </Head>
 
-            <section className="relative min-h-[60vh] flex flex-col justify-center overflow-hidden bg-primary-dark">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-900 via-primary-dark to-primary-900" />
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden py-20 lg:py-28">
                 <GeometricPattern />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
 
-                {/* Decorative Elements */}
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gold-500/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2" />
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pt-24 pb-32">
+                <div className="max-w-5xl mx-auto px-6 sm:px-8 relative z-10">
                     <motion.div
                         variants={staggerContainer}
                         initial="hidden"
                         animate="visible"
-                        className="w-full max-w-4xl mx-auto text-center flex flex-col items-center mt-10"
                     >
-                        <motion.p
-                            variants={fadeInUp}
-                            className="text-xs font-bold tracking-[0.25em] uppercase text-gold-500 mb-4"
-                        >
-                            {t('berita.detail_eyebrow')}
-                        </motion.p>
-                        <motion.h1
-                            variants={fadeInUp}
-                            className="font-serif text-4xl sm:text-5xl lg:text-5xl font-bold text-white leading-tight mb-6"
-                        >
-                            {t('berita.detail_headline_1')} <span className="text-gold-500">{t('berita.detail_headline_2')}</span>
-                        </motion.h1>
+                        {/* Breadcrumbs */}
                         <motion.nav
                             variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
                             aria-label="Breadcrumb"
-                            className="flex items-center justify-center gap-2 text-sm text-white/60 mb-8"
                         >
-                            <Link href={route('beranda')} className="hover:text-white transition-colors duration-200">
-                                {t('nav.home')}
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <Link href={route('berita.index')} className="hover:text-white transition-colors duration-200">
-                                {t('berita.breadcrumb')}
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <Link href="/berita" className="hover:text-white transition-colors">
+                                Berita
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <span className="text-white/90 truncate max-w-[200px]" title={article.title}>
-                                {article.title}
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium truncate max-w-[200px]">
+                                {article.category?.name || 'Artikel'}
                             </span>
                         </motion.nav>
+
+                        {/* Category & Date */}
+                        <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-3 mb-4">
+                            <span
+                                className="px-3.5 py-1 rounded-full text-xs font-bold shadow-xs backdrop-blur-md"
+                                style={{
+                                    backgroundColor: article.category?.color ? `${article.category.color}E6` : '#003f87E6',
+                                    color: '#ffffff',
+                                }}
+                            >
+                                {article.category?.name || 'Berita'}
+                            </span>
+
+                            <div className="flex items-center gap-1.5 text-xs text-white/70">
+                                <Calendar className="w-3.5 h-3.5 text-gold-400" />
+                                <span>{article.published_at}</span>
+                            </div>
+                        </motion.div>
+
+                        {/* Title */}
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.2] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
+                            {article.title}
+                        </motion.h1>
+
+                        {/* Author */}
+                        <motion.div variants={fadeInUp} className="flex items-center gap-3 pt-2">
+                            <img
+                                src={article.author.avatar}
+                                alt={article.author.name}
+                                className="w-10 h-10 rounded-full object-cover border-2 border-white/20"
+                            />
+                            <div>
+                                <p className="text-xs text-white/60">Ditulis oleh</p>
+                                <p className="text-sm font-bold text-white">{article.author.name}</p>
+                            </div>
+                        </motion.div>
                     </motion.div>
                 </div>
-
-                <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
             </section>
 
-            <div className="pt-24 pb-20 bg-neutral-50 min-h-screen z-2">
-                <div className="container mx-auto px-4 max-w-[1280px]">
-                    <div className="flex flex-col lg:flex-row gap-10">
-                        {/* Kiri: Konten Artikel (65%) */}
-                        <div className="w-full lg:w-[65%]">
-                            <article className="bg-white rounded-3xl p-6 lg:p-10 shadow-sm border border-neutral-100">
-                                {/* Thumbnail */}
-                                <div className="aspect-video w-full overflow-hidden rounded-2xl mb-10 bg-neutral-100">
-                                    <ResponsiveImage
-                                        src={article.thumbnail}
-                                        srcset={(article as any).thumbnail_srcset}
-                                        alt={article.title}
-                                        width={1200}
-                                        height={675}
-                                        aspectRatio="16/9"
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-
-                                {/* Badge & Date */}
-                                <div className="flex items-center space-x-4 mb-6">
-                                    <span
-                                        className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
-                                        style={{
-                                            backgroundColor: `${article.category.color}15`,
-                                            color: article.category.color
-                                        }}
-                                    >
-                                        {article.category.name}
-                                    </span>
-                                    <div className="flex items-center text-sm text-neutral-500">
-                                        <CalendarIcon className="w-4 h-4 mr-1.5" />
-                                        {article.published_at}
-                                    </div>
-                                </div>
-
-                                {/* Headline */}
-                                <h1 className="font-serif text-3xl lg:text-5xl font-bold text-neutral-900 leading-tight mb-8">
-                                    {article.title}
-                                </h1>
-
-                                {/* Meta Penulis */}
-                                <div className="flex items-center text-neutral-600 mb-8 pt-4">
+            {/* Main Content Layout */}
+            <section className="py-16 lg:py-24 bg-white">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+                        
+                        {/* Article Content Body (8 cols) */}
+                        <div className="lg:col-span-8">
+                            {/* Featured Image */}
+                            {article.thumbnail && (
+                                <div className="rounded-3xl overflow-hidden mb-10 shadow-lg border border-neutral-200">
                                     <img
-                                        src={article.author.avatar}
-                                        alt={article.author.name}
-                                        className="w-12 h-12 rounded-full object-cover mr-4 bg-neutral-100"
+                                        src={article.thumbnail}
+                                        alt={article.title}
+                                        className="w-full h-auto max-h-[500px] object-cover"
                                     />
-                                    <div>
-                                        <div className="font-medium text-neutral-900 capitalize">
-                                            {article.author.name}
-                                        </div>
-                                        <div className="text-sm">
-                                            {t('berita.author_title')} • {getReadingTime(article.content)} {t('berita.min_read')}
-                                        </div>
-                                    </div>
                                 </div>
+                            )}
 
-                                {/* Divider Gold */}
-                                <div className="w-16 h-1.5 bg-primary-gold mb-10 rounded-full"></div>
+                            {/* Prose HTML Content */}
+                            <div
+                                className="prose prose-lg max-w-none text-neutral-800 leading-relaxed font-sans"
+                                dangerouslySetInnerHTML={{ __html: article.content }}
+                            />
 
-                                {/* Konten TipTap Render */}
-                                <div
-                                    className="prose prose-base sm:prose-lg max-w-none prose-img:rounded-2xl prose-headings:font-serif prose-headings:text-neutral-900 prose-a:text-primary-navy hover:prose-a:text-primary-600 focus:outline-none"
-                                    dangerouslySetInnerHTML={{ __html: article.content || '' }}
-                                />
-
-                                {/* Tag Artikel */}
-                                {article.tags && article.tags.length > 0 && (
-                                    <div className="mt-10 pt-6 border-t border-neutral-100 flex flex-wrap items-center gap-2">
-                                        <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mr-1">
-                                            {t('berita.tags_label')}
+                            {/* Tags list */}
+                            {article.tags && article.tags.length > 0 && (
+                                <div className="mt-12 pt-6 border-t border-neutral-100 flex flex-wrap items-center gap-2">
+                                    <Tag className="w-4 h-4 text-neutral-400 mr-1" />
+                                    {article.tags.map((tag) => (
+                                        <span
+                                            key={tag.id}
+                                            className="px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 hover:bg-neutral-200 transition-colors"
+                                        >
+                                            #{tag.name}
                                         </span>
-                                        {article.tags.map((tag) => (
-                                            <Link
-                                                key={tag.id}
-                                                href={route('berita.index', { tag: tag.name })}
-                                                className="inline-flex items-center px-3 py-1 rounded-full bg-neutral-100 hover:bg-primary-50 text-neutral-700 hover:text-primary-700 text-xs font-medium transition-colors"
-                                            >
-                                                #{tag.name}
-                                            </Link>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {/* Share Buttons */}
-                                <div className="mt-16 pt-8 border-t border-neutral-100">
-                                    <ShareButtons title={article.title} />
+                                    ))}
                                 </div>
-                            </article>
+                            )}
+
+                            {/* Share buttons */}
+                            <div className="mt-8 pt-6 border-t border-neutral-100">
+                                <ShareButtons
+                                    title={article.title}
+                                    url={typeof window !== 'undefined' ? window.location.href : ''}
+                                />
+                            </div>
                         </div>
 
-                        {/* Kanan: Sidebar (35%) */}
-                        <div className="w-full lg:w-[35%] space-y-8">
-                            {/* Box: Artikel Terkait */}
-                            <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-sm border border-neutral-100">
-                                <h3 className="font-serif text-2xl font-bold text-neutral-900 mb-6 flex items-center">
-                                    <div className="w-1.5 h-6 bg-primary-gold rounded-full mr-3"></div>
-                                    {t('berita.related_news')}
+                        {/* Sidebar (4 cols) */}
+                        <div className="lg:col-span-4 space-y-8">
+                            {/* Categories Widget */}
+                            <div className="bg-neutral-50 rounded-3xl border border-neutral-200/90 p-6 sm:p-7 shadow-xs">
+                                <h3 className="font-bold text-base text-neutral-900 mb-4 pb-3 border-b border-neutral-200">
+                                    Kategori Berita
                                 </h3>
-                                <div className="space-y-4">
-                                    {relatedArticles.length > 0 ? (
-                                        relatedArticles.map((rel) => (
-                                            <ArticleCard key={rel.id} article={rel} className="shadow-none border-neutral-50 bg-neutral-50/50 hover:bg-white" />
-                                        ))
-                                    ) : (
-                                        <p className="text-neutral-500 text-sm">{t('berita.no_related_news')}</p>
-                                    )}
+                                <div className="space-y-2">
+                                    {categories.map((c) => (
+                                        <Link
+                                            key={c.id}
+                                            href={`/berita?category=${c.id}`}
+                                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-white text-xs font-semibold text-neutral-700 hover:text-primary-600 transition-all"
+                                        >
+                                            <span>{c.name}</span>
+                                            <span className="px-2 py-0.5 rounded-full bg-neutral-200/70 text-neutral-600 text-[11px]">
+                                                {c.articles_count}
+                                            </span>
+                                        </Link>
+                                    ))}
                                 </div>
                             </div>
 
-                            {/* Box: Kategori */}
-                            <div className="bg-white rounded-3xl p-6 lg:p-8 shadow-sm border border-neutral-100 sticky top-28">
-                                <h3 className="font-serif text-2xl font-bold text-neutral-900 mb-6 flex items-center">
-                                    <div className="w-1.5 h-6 bg-primary-600 rounded-full mr-3"></div>
-                                    {t('berita.categories_title')}
-                                </h3>
-                                <ul className="space-y-3">
-                                    {categories.map((category) => (
-                                        <li key={category.id}>
-                                            <Link
-                                                href={route('berita.index', { category: category.id })}
-                                                className="group flex items-center justify-between py-2 border-b border-neutral-100 last:border-0 hover:text-primary-navy transition-colors"
-                                            >
-                                                <span className="font-medium text-neutral-700 group-hover:text-primary-navy">
-                                                    {category.name}
-                                                </span>
-                                                <span className="bg-neutral-100 group-hover:bg-primary-600 group-hover:text-white text-neutral-600 text-xs font-bold px-2.5 py-1 rounded-full transition-colors">
-                                                    {category.articles_count}
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
+                            {/* Back to news button */}
+                            <Link
+                                href="/berita"
+                                className="w-full py-3.5 px-4 rounded-xl bg-primary-50 hover:bg-primary-100 text-primary-700 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                                <span>Kembali ke Indeks Berita</span>
+                            </Link>
                         </div>
                     </div>
+
+                    {/* Related Articles Strip */}
+                    {relatedArticles && relatedArticles.length > 0 && (
+                        <div className="mt-20 pt-16 border-t border-neutral-200">
+                            <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-neutral-900 mb-8" style={{ fontFamily: 'Playfair Display, Georgia, serif' }}>
+                                Berita Terkait Lainnya
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {relatedArticles.map((rel) => (
+                                    <ArticleCard key={rel.id} article={rel} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
-            </div>
-
-
+            </section>
         </PublicLayout>
     );
 }

@@ -117,17 +117,19 @@ export default function JurusanHero({ jurusan, spmbUrl }: JurusanHeroProps) {
                                 href={spmbUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="px-6 py-3 rounded-lg font-semibold border border-transparent shadow-lg text-white hover:-translate-y-1 transition-all"
-                                style={{ backgroundColor: jurusan.color_start, color: 'white' }}
+                                className="px-7 py-3.5 rounded-xl font-bold border border-white/20 shadow-xl text-white transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl flex items-center gap-2 group"
+                                style={{ backgroundColor: jurusan.color_start || '#003f87' }}
                             >
-                                {t('jurusan.register_now')}
+                                <span>{t('jurusan.register_now')}</span>
+                                <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </a>
-                            <button
-                                disabled
-                                className="px-6 py-3 rounded-lg font-semibold border-2 border-white/30 text-white hover:bg-white/10 transition-all opacity-50 cursor-not-allowed hidden sm:inline-flex"
+                            <Link
+                                href="/unduhan"
+                                className="px-6 py-3.5 rounded-xl font-semibold border border-white/25 text-white/90 hover:bg-white/10 hover:text-white transition-all duration-200 backdrop-blur-xs hidden sm:inline-flex items-center gap-2"
                             >
-                                {t('jurusan.download_brochure')}
-                            </button>
+                                <Icons.FileText className="w-4 h-4 text-white/70" />
+                                <span>{t('jurusan.download_brochure')}</span>
+                            </Link>
                         </motion.div>
                     </motion.div>
                 </div>
@@ -142,13 +144,16 @@ export default function JurusanHero({ jurusan, spmbUrl }: JurusanHeroProps) {
                         ].map((hl, idx) => hl.label ? (
                             <motion.div
                                 key={idx}
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.1 * idx, duration: 0.5 }}
+                                initial={{ opacity: 0, y: 15 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.08 * idx, duration: 0.4 }}
                                 viewport={{ once: true }}
-                                className="snap-start flex-shrink-0 flex items-center gap-3 bg-white/10 backdrop-blur-md rounded-xl px-5 py-4 border border-white/10"
+                                whileHover={{ y: -3, scale: 1.02 }}
+                                className="snap-start flex-shrink-0 flex items-center gap-3.5 bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl px-5 py-4 border border-white/15 shadow-sm transition-all"
                             >
-                                {resolveIcon(hl.icon, 20, "text-white")}
+                                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
+                                    {resolveIcon(hl.icon, 18, "text-white")}
+                                </div>
                                 <span className="text-white font-semibold text-sm whitespace-nowrap">{hl.label}</span>
                             </motion.div>
                         ) : null)}

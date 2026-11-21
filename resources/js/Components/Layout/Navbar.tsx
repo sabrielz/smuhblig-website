@@ -652,14 +652,27 @@ export default function Navbar() {
     const { locale, pengaturan } = usePage<SharedProps>().props;
     const multibahasaEnabled = pengaturan?.multibahasa_enabled ?? true;
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isVisible, setIsVisible] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const { scrollY } = useScroll();
+    const lastScrollY = useRef(0);
 
-    // Detect scroll position
+    // Smart Auto-Hide on Scroll Down, Reveal on Scroll Up
     useEffect(() => {
         return scrollY.on('change', (latest) => {
+            const previous = lastScrollY.current;
             setIsScrolled(latest > 50);
+
+            if (latest > 120 && latest > previous + 5) {
+                // Scrolling down -> hide navbar
+                setIsVisible(false);
+            } else if (latest < previous - 5 || latest <= 50) {
+                // Scrolling up or near top -> show navbar
+                setIsVisible(true);
+            }
+
+            lastScrollY.current = latest;
         });
     }, [scrollY]);
 
@@ -684,18 +697,19 @@ export default function Navbar() {
                 id="main-navbar"
                 initial={false}
                 animate={{
+                    y: isVisible || mobileOpen ? 0 : -90,
                     backgroundColor: isScrolled
                         ? 'rgba(255, 255, 255, 0.95)'
                         : 'rgba(0, 0, 0, 0)',
-                    backdropFilter: isScrolled ? 'blur(12px)' : 'blur(0px)',
+                    backdropFilter: isScrolled ? 'blur(16px)' : 'blur(0px)',
                     boxShadow: isScrolled
-                        ? '0 1px 3px 0 rgba(0,0,0,0.08), 0 1px 2px -1px rgba(0,0,0,0.06)'
+                        ? '0 4px 20px -2px rgba(0,0,0,0.06), 0 2px 6px -1px rgba(0,0,0,0.04)'
                         : 'none',
                 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                transition={{ duration: 0.28, ease: 'easeInOut' }}
                 className={cn(
-                    'fixed top-0 left-0 z-50 w-full',
-                    isScrolled && 'border-b border-neutral-100',
+                    'fixed top-0 left-0 z-50 w-full transition-colors',
+                    isScrolled && 'border-b border-neutral-100/80',
                 )}
             >
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -776,13 +790,15 @@ export default function Navbar() {
                         </button>
 
                         {/* CTA Button */}
-                        <Link
+                        <a
                             href="https://portal.smkmuhbligo.sch.id/"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             id="navbar-cta-daftar"
                             className="hidden lg:inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-primary-600 shadow-sm transition-all duration-200 hover:bg-neutral-200 hover:shadow-md active:scale-[0.97]"
                         >
                             {t('nav.portal')}
-                        </Link>
+                        </a>
 
                         {/* Hamburger — mobile */}
                         <button

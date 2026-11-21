@@ -1,9 +1,10 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, ArrowLeft, Activity, Clock, User, ImageIcon } from 'lucide-react';
+import { ChevronRight, ArrowLeft, Activity, Clock, User, Sparkles } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { Button } from '@/Components/UI/Button';
+import { motion } from 'framer-motion';
+import { fadeInUp, staggerContainer } from '@/lib/motion';
 
 interface EkskulDetail {
     id: number;
@@ -26,7 +27,7 @@ interface Props {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -41,150 +42,127 @@ const GeometricPattern = () => (
 );
 
 export default function EkstrakurikulerShow({ ekskul }: Props) {
-    const { t, i18n } = useTranslation();
-    const currentLocale = (i18n.language || 'id') as 'id' | 'en';
+    const { t } = useTranslation();
 
     return (
         <PublicLayout>
             <Head>
-                <title>{`${ekskul.nama} - SMK Muhammadiyah Bligo`}</title>
+                <title>{`${ekskul.nama} — Ekstrakurikuler SMK Muhammadiyah Bligo`}</title>
+                <meta name="description" content={ekskul.deskripsi || ekskul.nama} />
             </Head>
 
-            {/* Header Hero */}
-            <section className="relative bg-primary-900 text-white overflow-hidden py-14 md:py-20">
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden py-20 lg:py-28">
                 <GeometricPattern />
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Breadcrumbs */}
-                    <nav className="flex items-center gap-2 text-sm text-neutral-300 mb-6" aria-label="Breadcrumb">
-                        <Link href="/" className="hover:text-gold-400 transition-colors">
-                            {t('nav.home')}
-                        </Link>
-                        <ChevronRight className="w-4 h-4 text-neutral-400" />
-                        <Link href={route('ekstrakurikuler.index')} className="hover:text-gold-400 transition-colors">
-                            {t('ekskul.breadcrumb')}
-                        </Link>
-                        <ChevronRight className="w-4 h-4 text-neutral-400" />
-                        <span className="text-gold-400 font-medium truncate max-w-xs sm:max-w-md">
-                            {ekskul.nama}
-                        </span>
-                    </nav>
 
-                    <div className="max-w-3xl">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-800 text-gold-400 border border-gold-500/20 mb-3">
-                            <Activity className="w-3.5 h-3.5" />
-                            {t('ekskul.detail_eyebrow')}
-                        </span>
-                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight font-display text-white">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-4xl mx-auto px-6 sm:px-8 relative z-10 text-center">
+                    <motion.div
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col items-center"
+                    >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <Link href="/ekstrakurikuler" className="hover:text-white transition-colors">
+                                Ekstrakurikuler
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium truncate max-w-[200px]">
+                                {ekskul.nama}
+                            </span>
+                        </motion.nav>
+
+                        <motion.div variants={fadeInUp} className="mb-4">
+                            <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-gold-300 border border-white/15 backdrop-blur-md flex items-center gap-1.5 shadow-xs">
+                                <Activity className="w-3.5 h-3.5 text-gold-400" />
+                                Pengembangan Karakter & Minat Bakat
+                            </span>
+                        </motion.div>
+
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.2] mb-6 tracking-tight max-w-3xl"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
                             {ekskul.nama}
-                        </h1>
-                    </div>
+                        </motion.h1>
+                    </motion.div>
                 </div>
             </section>
 
-            {/* Content Section */}
-            <section className="py-12 md:py-16 bg-neutral-50 min-h-[50vh]">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        {/* Main Body */}
-                        <div className="lg:col-span-2 space-y-8">
-                            {/* Foto Utama */}
-                            {ekskul.foto_url && (
-                                <div className="rounded-2xl overflow-hidden border border-neutral-200/80 shadow-xs aspect-16/9 bg-neutral-100">
-                                    <img
-                                        src={ekskul.foto_url}
-                                        alt={ekskul.nama}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-                            )}
+            {/* Content Details */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-4xl mx-auto px-6 sm:px-8">
+                    {/* Featured Photo */}
+                    {ekskul.foto_url && (
+                        <div className="rounded-3xl overflow-hidden mb-10 shadow-lg border border-neutral-200 -mt-24 relative z-20 bg-white">
+                            <img
+                                src={ekskul.foto_url}
+                                alt={ekskul.nama}
+                                className="w-full h-auto max-h-[500px] object-cover"
+                            />
+                        </div>
+                    )}
 
-                            {/* Deskripsi */}
-                            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200/80 shadow-xs">
-                                <h2 className="text-xl font-bold text-neutral-900 mb-4 pb-3 border-b border-neutral-100 flex items-center gap-2">
-                                    <Activity className="w-5 h-5 text-primary-600" />
-                                    {t('ekskul.about_title')}
-                                </h2>
-
-                                {ekskul.deskripsi ? (
-                                    <div
-                                        className="prose prose-neutral max-w-none text-neutral-700 leading-relaxed"
-                                        dangerouslySetInnerHTML={{ __html: ekskul.deskripsi }}
-                                    />
-                                ) : (
-                                    <p className="text-neutral-500 italic">
-                                        {currentLocale === 'en'
-                                            ? 'No detailed description available yet.'
-                                            : 'Belum ada penjelasan detail untuk kegiatan ini.'}
-                                    </p>
-                                )}
+                    {/* Schedule & Pembina Strip */}
+                    <div className="bg-white rounded-3xl border border-neutral-200/90 p-6 sm:p-8 shadow-xs mb-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0">
+                                <Clock className="w-6 h-6 stroke-[1.8]" />
+                            </div>
+                            <div>
+                                <p className="text-xs text-neutral-400 font-semibold uppercase tracking-wider">Jadwal Latihan / Kumpul</p>
+                                <p className="text-sm sm:text-base font-bold text-neutral-900 mt-0.5">
+                                    {ekskul.jadwal || 'Setiap Sabtu Sore'}
+                                </p>
                             </div>
                         </div>
 
-                        {/* Sidebar Info */}
-                        <div className="space-y-6">
-                            {/* Card Jadwal & Pembina */}
-                            <div className="bg-white p-6 rounded-2xl border border-neutral-200/80 shadow-xs space-y-5">
-                                <h3 className="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-3">
-                                    {t('ekskul.info_title')}
-                                </h3>
-
-                                {/* Jadwal */}
+                        {ekskul.pembina && (
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center shrink-0">
+                                    <User className="w-6 h-6 stroke-[1.8]" />
+                                </div>
                                 <div>
-                                    <span className="text-xs text-neutral-400 uppercase tracking-wider block mb-1.5">
-                                        {t('ekskul.schedule_label')}
-                                    </span>
-                                    <div className="flex items-center gap-2 text-sm font-semibold text-neutral-800">
-                                        <Clock className="w-4 h-4 text-primary-600 shrink-0" />
-                                        <span>{ekskul.jadwal || t('ekskul.schedule_flexible')}</span>
-                                    </div>
-                                </div>
-
-                                {/* Pembina */}
-                                <div className="pt-2 border-t border-neutral-100">
-                                    <span className="text-xs text-neutral-400 uppercase tracking-wider block mb-2">
-                                        {t('ekskul.mentor_label')}
-                                    </span>
-                                    {ekskul.pembina ? (
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-full overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 flex items-center justify-center">
-                                                {ekskul.pembina.foto_url ? (
-                                                    <img
-                                                        src={ekskul.pembina.foto_url}
-                                                        alt={ekskul.pembina.nama_lengkap}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <User className="w-6 h-6 text-neutral-400" />
-                                                )}
-                                            </div>
-                                            <div>
-                                                <div className="font-semibold text-neutral-900 text-sm">
-                                                    {ekskul.pembina.nama_lengkap}
-                                                </div>
-                                                {ekskul.pembina.jabatan && (
-                                                    <div className="text-xs text-neutral-500">
-                                                        {ekskul.pembina.jabatan}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <p className="text-sm text-neutral-500 italic">
-                                            {t('ekskul.mentor_unassigned')}
-                                        </p>
-                                    )}
-                                </div>
-
-                                <div className="pt-4 border-t border-neutral-100">
-                                    <Link href={route('ekstrakurikuler.index')}>
-                                        <Button variant="outline" className="w-full">
-                                            <ArrowLeft className="w-4 h-4 mr-2" />
-                                            {t('ekskul.back_to_all')}
-                                        </Button>
-                                    </Link>
+                                    <p className="text-xs text-neutral-400 font-semibold uppercase tracking-wider">Guru Pembina</p>
+                                    <p className="text-sm sm:text-base font-bold text-neutral-900 mt-0.5">
+                                        {ekskul.pembina.nama_lengkap}
+                                    </p>
                                 </div>
                             </div>
-                        </div>
+                        )}
+                    </div>
+
+                    <div className="bg-white rounded-3xl border border-neutral-200/90 p-8 sm:p-12 shadow-sm mb-8">
+                        <h2 className="font-serif text-2xl font-bold text-neutral-900 mb-4">Profil & Kegiatan</h2>
+                        <div
+                            className="prose prose-sm sm:prose-base text-neutral-700 leading-relaxed font-normal"
+                            dangerouslySetInnerHTML={{
+                                __html: ekskul.deskripsi || '<p>Tidak ada rincian deskripsi tambahan untuk ekstrakurikuler ini.</p>',
+                            }}
+                        />
+                    </div>
+
+                    <div className="text-center">
+                        <Link
+                            href="/ekstrakurikuler"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-semibold transition-colors"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Kembali ke Daftar Ekstrakurikuler</span>
+                        </Link>
                     </div>
                 </div>
             </section>

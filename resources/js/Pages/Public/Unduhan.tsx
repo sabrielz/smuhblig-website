@@ -2,11 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ChevronRight, FileDown, Search, Download, Calendar, FileText } from 'lucide-react';
+import { ChevronRight, FileDown, Search, Download, Calendar, FileText, Sparkles, CheckCircle2 } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { Badge } from '@/Components/UI/Badge';
-import { Input } from '@/Components/UI/Input';
-import { Select } from '@/Components/UI/Select';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 
 interface UnduhanPublicItem {
@@ -30,17 +27,9 @@ interface Props {
     unduhanList: UnduhanPublicItem[];
 }
 
-const KATEGORI_BADGE_VARIANTS: Record<string, 'gold' | 'primary' | 'success' | 'warning' | 'neutral'> = {
-    brosur: 'primary',
-    kalender: 'warning',
-    formulir: 'success',
-    sk: 'gold',
-    lainnya: 'neutral',
-};
-
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -61,176 +50,200 @@ export default function UnduhanIndex({ unduhanList }: Props) {
     const [selectedKategori, setSelectedKategori] = useState('all');
 
     const kategoriLabels: Record<string, string> = {
-        brosur: t('unduhan.kategori_brosur'),
-        kalender: t('unduhan.kategori_kalender'),
-        formulir: t('unduhan.kategori_formulir'),
-        sk: t('unduhan.kategori_sk'),
-        lainnya: t('unduhan.kategori_lainnya'),
+        brosur: 'Brosur & Panduan SPMB',
+        kalender: 'Kalender Pendidikan',
+        formulir: 'Formulir Administrasi',
+        sk: 'Surat Keputusan & Maklumat',
+        lainnya: 'Dokumen Lainnya',
     };
 
-    const kategoriOptions = [
-        { value: 'all', label: t('unduhan.filter_semua') },
-        { value: 'brosur', label: kategoriLabels.brosur },
-        { value: 'kalender', label: kategoriLabels.kalender },
-        { value: 'formulir', label: kategoriLabels.formulir },
-        { value: 'sk', label: kategoriLabels.sk },
-        { value: 'lainnya', label: kategoriLabels.lainnya },
-    ];
+    const categories = ['brosur', 'kalender', 'formulir', 'sk', 'lainnya'] as const;
 
     const filteredList = useMemo(() => {
         return unduhanList.filter((item) => {
-            const matchKategori = selectedKategori === 'all' || item.kategori === selectedKategori;
+            const matchCategory = selectedKategori === 'all' || item.kategori === selectedKategori;
+            const q = search.toLowerCase().trim();
             const matchSearch =
-                !search.trim() ||
-                item.judul.toLowerCase().includes(search.toLowerCase()) ||
-                (item.deskripsi && item.deskripsi.toLowerCase().includes(search.toLowerCase()));
+                !q ||
+                item.judul.toLowerCase().includes(q) ||
+                (item.deskripsi && item.deskripsi.toLowerCase().includes(q));
 
-            return matchKategori && matchSearch;
+            return matchCategory && matchSearch;
         });
     }, [unduhanList, selectedKategori, search]);
 
     return (
         <PublicLayout>
-            <Head
-                title={t('unduhan.meta_title')}
-            />
+            <Head>
+                <title>Pusat Unduhan Berkas & Brosur — SMK Muhammadiyah Bligo</title>
+                <meta name="description" content="Unduh brosur SPMB, formulir administrasi sekolah, kalender akademik, dan dokumen resmi SMK Muhammadiyah Bligo." />
+            </Head>
 
             {/* Hero Header */}
-            <section className="relative bg-primary-900 text-white py-16 lg:py-24 overflow-hidden">
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[44vh] flex items-center py-24 lg:py-28">
                 <GeometricPattern />
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Breadcrumbs */}
-                    <nav className="flex items-center gap-2 text-xs sm:text-sm text-neutral-300 mb-6" aria-label="Breadcrumb">
-                        <Link href="/" className="hover:text-white transition-colors">
-                            {t('unduhan.breadcrumb_beranda')}
-                        </Link>
-                        <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-                        <span className="text-white font-medium">
-                            {t('unduhan.breadcrumb_unduhan')}
-                        </span>
-                    </nav>
 
-                    <div className="max-w-3xl">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
+                    <motion.div
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
+                    >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Pusat Unduhan</span>
+                        </motion.nav>
+
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
                             <FileDown className="w-3.5 h-3.5" />
-                            <span>{t('unduhan.badge_subtitle')}</span>
+                            <span>Repositori Berkas & Dokumen</span>
+                        </motion.div>
+
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
+                            Unduh Dokumen & Materi Resmi
+                        </motion.h1>
+
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
+                        >
+                            Akses cepat terhadap brosur penerimaan siswa baru, kalender pendidikan tahun berjalan, format formulir persuratan, dan peraturan akademik sekolah.
+                        </motion.p>
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* Filter Pills & Search */}
+            <section className="py-6 bg-white border-b border-neutral-200/80 sticky top-16 z-30 shadow-xs">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 custom-scrollbar">
+                            <button
+                                onClick={() => setSelectedKategori('all')}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                    selectedKategori === 'all'
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
+                            >
+                                Semua Dokumen ({unduhanList.length})
+                            </button>
+                            {categories.map((cat) => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setSelectedKategori(cat)}
+                                    className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                        selectedKategori === cat
+                                            ? 'bg-primary-600 text-white shadow-xs'
+                                            : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                    }`}
+                                >
+                                    {kategoriLabels[cat]}
+                                </button>
+                            ))}
                         </div>
-                        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif tracking-tight text-white mb-4">
-                            {t('unduhan.hero_title')}
-                        </h1>
-                        <p className="text-base sm:text-lg text-neutral-300 leading-relaxed">
-                            {t('unduhan.hero_desc')}
-                        </p>
+
+                        <div className="w-full md:w-72 relative">
+                            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="text"
+                                placeholder="Cari judul berkas..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all"
+                            />
+                        </div>
                     </div>
                 </div>
             </section>
 
-            {/* Main Content Area */}
-            <section className="py-12 lg:py-16 bg-neutral-50 min-h-screen">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Controls & Filter */}
-                    <div className="bg-white p-4 sm:p-6 rounded-2xl border border-neutral-200/80 shadow-xs mb-10">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <div className="relative lg:col-span-2">
-                                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                                <Input
-                                    type="text"
-                                    placeholder={t('unduhan.search_placeholder')}
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    className="pl-10"
-                                />
-                            </div>
+            {/* Documents List Table/Card Section */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-5xl mx-auto px-6 sm:px-8">
+                    {filteredList.length > 0 ? (
+                        <div className="space-y-4">
+                            {filteredList.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="group bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-6 hover:border-primary-300"
+                                >
+                                    <div className="flex items-start gap-4 min-w-0">
+                                        <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300">
+                                            <FileText className="w-6 h-6 stroke-[1.8]" />
+                                        </div>
 
-                            <Select
-                                value={selectedKategori}
-                                options={kategoriOptions}
-                                onChange={(e) => setSelectedKategori(e.target.value)}
-                            />
-                        </div>
-                    </div>
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                                                <span className="text-[11px] font-bold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-200/50">
+                                                    {kategoriLabels[item.kategori] || item.kategori}
+                                                </span>
+                                                {item.file?.human_size && (
+                                                    <span className="text-xs text-neutral-400">
+                                                        • {item.file.human_size} ({item.file.extension.toUpperCase()})
+                                                    </span>
+                                                )}
+                                            </div>
 
-                    {/* Document List */}
-                    {filteredList.length === 0 ? (
-                        <div className="text-center py-20 bg-white rounded-2xl border border-neutral-200/80 p-8">
-                            <div className="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4 text-neutral-400">
-                                <FileText className="w-8 h-8" />
-                            </div>
-                            <h3 className="text-lg font-semibold text-neutral-800 mb-2">
-                                {t('unduhan.kosong_title')}
-                            </h3>
-                            <p className="text-sm text-neutral-500 max-w-md mx-auto">
-                                {t('unduhan.kosong_desc')}
-                            </p>
+                                            <h3 className="font-bold text-base sm:text-lg text-neutral-900 group-hover:text-primary-600 transition-colors leading-snug">
+                                                {item.judul}
+                                            </h3>
+
+                                            {item.deskripsi && (
+                                                <p className="mt-1 text-xs sm:text-sm text-neutral-500 line-clamp-2 leading-relaxed">
+                                                    {item.deskripsi}
+                                                </p>
+                                            )}
+
+                                            <div className="flex items-center gap-4 text-xs text-neutral-400 mt-2">
+                                                {item.tanggal_terbit && (
+                                                    <div className="flex items-center gap-1">
+                                                        <Calendar className="w-3.5 h-3.5" />
+                                                        <span>Diterbitkan: {item.tanggal_terbit}</span>
+                                                    </div>
+                                                )}
+                                                <span>Diunduh: <strong>{item.jumlah_unduh.toLocaleString()} kali</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="shrink-0 self-end sm:self-center">
+                                        <a
+                                            href={item.download_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-700 text-white shadow-xs transition-colors transform hover:-translate-y-0.5 active:translate-y-0"
+                                        >
+                                            <Download className="w-4 h-4" />
+                                            <span>Unduh Berkas</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     ) : (
-                        <motion.div
-                            variants={staggerContainer}
-                            initial="initial"
-                            animate="animate"
-                            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                        >
-                            {filteredList.map((item) => (
-                                <motion.div
-                                    key={item.id}
-                                    variants={fadeInUp}
-                                    whileHover="hover"
-                                    className="bg-white rounded-2xl border border-neutral-200/80 p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2 mb-3">
-                                            <Badge variant={KATEGORI_BADGE_VARIANTS[item.kategori] || 'neutral'}>
-                                                {kategoriLabels[item.kategori] || item.kategori}
-                                            </Badge>
-                                            {item.tanggal_terbit && (
-                                                <div className="flex items-center gap-1.5 text-xs text-neutral-400">
-                                                    <Calendar className="w-3.5 h-3.5" />
-                                                    <span>{item.tanggal_terbit}</span>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        <h2 className="text-lg font-bold text-neutral-900 group-hover:text-primary-600 transition-colors mb-2">
-                                            {item.judul}
-                                        </h2>
-
-                                        {item.deskripsi && (
-                                            <div
-                                                className="text-xs sm:text-sm text-neutral-600 line-clamp-3 mb-4 prose-sm"
-                                                dangerouslySetInnerHTML={{ __html: item.deskripsi }}
-                                            />
-                                        )}
-                                    </div>
-
-                                    <div className="pt-4 border-t border-neutral-100 flex items-center justify-between gap-4 mt-2">
-                                        <div className="text-xs text-neutral-500">
-                                            {item.file ? (
-                                                <span className="font-medium text-neutral-700">
-                                                    {item.file.extension} • {item.file.human_size}
-                                                </span>
-                                            ) : (
-                                                <span className="italic">{t('unduhan.berkas_tidak_tersedia')}</span>
-                                            )}
-                                            <span className="mx-1.5 text-neutral-300">•</span>
-                                            <span>
-                                                {item.jumlah_unduh.toLocaleString('id-ID')} {t('unduhan.diunduh_count')}
-                                            </span>
-                                        </div>
-
-                                        {item.file && (
-                                            <a
-                                                href={item.download_url}
-                                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold shadow-xs hover:shadow transition-all"
-                                                title={t('unduhan.download_btn')}
-                                            >
-                                                <Download className="w-3.5 h-3.5" />
-                                                <span>{t('unduhan.download_btn')}</span>
-                                            </a>
-                                        )}
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </motion.div>
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <FileDown className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Berkas Tidak Ditemukan</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Coba cari dengan kata kunci lain atau pilih kategori dokumen yang berbeda.
+                            </p>
+                        </div>
                     )}
                 </div>
             </section>

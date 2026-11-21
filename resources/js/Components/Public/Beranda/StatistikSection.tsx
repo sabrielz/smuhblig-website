@@ -12,7 +12,7 @@ function AnimatedCounter({
 }) {
     const [count, setCount] = useState(0);
     const ref = useRef<HTMLSpanElement>(null);
-    const inView = useInView(ref, { once: true, margin: '-100px' });
+    const inView = useInView(ref, { once: true, margin: '-60px' });
 
     useEffect(() => {
         if (!inView) return;
@@ -34,7 +34,7 @@ function AnimatedCounter({
     }, [inView, value]);
 
     return (
-        <span ref={ref}>
+        <span ref={ref} className="tabular-nums">
             {count.toLocaleString('id-ID')}
             {suffix}
         </span>
@@ -43,7 +43,7 @@ function AnimatedCounter({
 
 const GeometricPattern = () => (
     <svg
-        className="hidden md:block absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
+        className="hidden md:block absolute inset-0 w-full h-full opacity-[0.035] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -78,14 +78,16 @@ const GeometricPattern = () => (
 
 export interface StatItemData {
     key: string;
-    nilai: number;
-    suffix?: string | null;
     label: string;
+    value: number;
+    suffix?: string;
     icon_name?: string;
+    order?: number;
+    is_active?: boolean;
 }
 
 export interface StatistikSectionProps {
-    statistik: StatItemData[];
+    statistik?: StatItemData[];
 }
 
 export function StatistikSection({ statistik }: StatistikSectionProps) {
@@ -94,70 +96,53 @@ export function StatistikSection({ statistik }: StatistikSectionProps) {
     return (
         <section
             id="beranda-statistik"
+            className="relative py-14 lg:py-18 bg-primary-900 border-y border-primary-800/80 overflow-hidden"
             aria-label="Statistik sekolah"
-            className="relative bg-primary-600"
         >
             <GeometricPattern />
-            {/* Top separator */}
-            <div className="relative h-16 overflow-hidden">
-                <svg
-                    viewBox="0 0 1440 64"
-                    preserveAspectRatio="none"
-                    className="absolute bottom-0 w-full h-full fill-primary-600"
-                >
-                    <path d="M0,64 L0,32 Q360,0 720,32 Q1080,64 1440,32 L1440,64 Z" />
-                </svg>
-            </div>
 
-            <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-16 pb-20">
-                <div className="relative">
-                    <motion.div
-                        variants={staggerContainer}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: '-80px' }}
-                        className="relative grid grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-2 lg:gap-0 lg:divide-x lg:divide-white/10"
-                    >
-                        {statistik.map((stat) => {
-                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                            const Icon = (icons as any)[stat.icon_name || 'Circle'] || icons.Circle;
-                            return (
-                                <motion.div
-                                    key={stat.key}
-                                    variants={scaleIn}
-                                    className="flex flex-col items-center text-center px-6 py-8"
-                                >
-                                    <div className="mb-4 w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20">
-                                        <Icon className="w-6 h-6 text-gold-500" strokeWidth={1.5} />
-                                    </div>
-                                    <div
-                                        className="font-serif text-5xl lg:text-6xl font-bold text-white tracking-tight mb-2"
-                                        style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
-                                    >
-                                        <AnimatedCounter value={stat.nilai} suffix={stat.suffix || '-'} />
-                                    </div>
-                                    <p className="text-white/70 text-sm font-medium uppercase tracking-widest">
-                                        {stat.label}
-                                    </p>
-                                </motion.div>
-                            );
-                        })}
-                    </motion.div>
-                </div>
-            </div>
+            {/* Subtle Gradient Glow accents */}
+            <div className="absolute top-1/2 left-10 -translate-y-1/2 w-64 h-64 bg-primary-600/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-1/2 right-10 -translate-y-1/2 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Bottom separator */}
-            <div className="relative h-16 overflow-hidden bg-neutral-50">
-                <svg
-                    viewBox="0 0 1440 64"
-                    preserveAspectRatio="none"
-                    className="absolute top-0 w-full h-full fill-primary-600"
+            <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                <motion.div
+                    variants={staggerContainer}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, margin: '-50px' }}
+                    className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8"
                 >
-                    <path d="M0,0 L0,32 Q360,64 720,32 Q1080,0 1440,32 L1440,0 Z" />
-                </svg>
+                    {statistik.map((item, idx) => {
+                        const IconComponent = item.icon_name
+                            ? ((icons as any)[item.icon_name] || icons.Activity)
+                            : icons.Activity;
+
+                        return (
+                            <motion.div
+                                key={item.key || idx}
+                                variants={scaleIn}
+                                className="group relative bg-white/5 hover:bg-white/10 border border-white/10 hover:border-gold-500/40 rounded-2xl p-6 transition-all duration-300 backdrop-blur-xs flex flex-col items-center text-center shadow-xs"
+                            >
+                                <div className="w-12 h-12 rounded-xl bg-gold-500/15 text-gold-400 group-hover:scale-110 group-hover:bg-gold-500 group-hover:text-neutral-950 flex items-center justify-center transition-all duration-300 mb-4 shadow-2xs">
+                                    <IconComponent className="w-6 h-6 stroke-[1.8]" />
+                                </div>
+
+                                <div className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-2">
+                                    <AnimatedCounter
+                                        value={item.value}
+                                        suffix={item.suffix ?? '+'}
+                                    />
+                                </div>
+
+                                <p className="text-xs sm:text-sm font-medium text-white/75 group-hover:text-white transition-colors leading-snug max-w-[200px]">
+                                    {item.label}
+                                </p>
+                            </motion.div>
+                        );
+                    })}
+                </motion.div>
             </div>
         </section>
     );
 }
-
-export default StatistikSection;

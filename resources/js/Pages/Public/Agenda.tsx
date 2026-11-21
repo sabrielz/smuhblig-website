@@ -1,7 +1,8 @@
-import { Link, router } from '@inertiajs/react';
+import React from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ChevronRight, Calendar, MapPin, ArrowRight } from 'lucide-react';
+import { ChevronRight, Calendar, MapPin, ArrowRight, Sparkles, Clock, CalendarDays } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -15,8 +16,7 @@ interface ContentItem {
     tanggal_selesai: string | null;
     warna: string;
     tipe: string;
-    judul_id?: string;
-    judul_en?: string;
+    tempat?: string | null;
     translations: {
         id: any;
         en: any;
@@ -39,7 +39,7 @@ interface AgendaProps {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -53,238 +53,203 @@ const GeometricPattern = () => (
     </svg>
 );
 
-const PageHero = () => {
-    const { t } = useTranslation();
-    return (
-        <section className="relative bg-primary-900 overflow-hidden min-h-[360px] flex items-center">
-            <GeometricPattern />
-            <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
-            <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-24 lg:py-32">
-                <motion.div
-                    variants={staggerContainer}
-                    initial="hidden"
-                    animate="visible"
-                    className="max-w-3xl"
-                >
-                    <motion.p
-                        variants={fadeInUp}
-                        className="text-xs font-bold tracking-[0.25em] uppercase text-gold-500 mb-4"
-                    >
-                        {t('agenda.hero_subtitle')}
-                    </motion.p>
-                    <motion.h1
-                        variants={fadeInUp}
-                        className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
-                    >
-                        {t('agenda.hero_title_1')} <span className="text-gold-500">{t('agenda.hero_title_2')}</span>
-                    </motion.h1>
-                    <motion.nav
-                        variants={fadeInUp}
-                        aria-label="Breadcrumb"
-                        className="flex items-center gap-2 text-sm text-white/60"
-                    >
-                        <Link href="/" className="hover:text-white transition-colors duration-200">
-                            {t('nav.home')}
-                        </Link>
-                        <ChevronRight size={14} className="text-white/40" />
-                        <span className="text-white/90">{t('agenda.breadcrumb')}</span>
-                    </motion.nav>
-                </motion.div>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
-        </section>
-    );
-};
-
 export default function Agenda({ agendasGrouped, filterOptions, activeFilter }: AgendaProps) {
     const { t, i18n } = useTranslation();
-    const currentLocale = (i18n.language || 'id') as 'id' | 'en';
-    const dateFnsLocale = currentLocale === 'en' ? enLocale : idLocale;
+    const currentLocale = i18n.language === 'en' ? enLocale : idLocale;
 
-    const getTipeBadge = (tipe: string) => {
-        let label = t('agenda.type_kegiatan');
-        if (tipe === 'libur') label = t('agenda.type_libur');
-        if (tipe === 'ujian') label = t('agenda.type_ujian');
-        if (tipe === 'penerimaan') label = t('agenda.type_penerimaan');
-
-        return label;
+    const handleFilterChange = (val: string) => {
+        router.get(
+            route('agenda.index'),
+            val ? { periode: val } : {},
+            { preserveState: true }
+        );
     };
 
-    const handleFilter = (bulan: number, tahun: number) => {
-        router.get(route('agenda.index'), { bulan, tahun }, { preserveScroll: true });
-    };
-
-    const handleClearFilter = () => {
-        router.get(route('agenda.index'), {}, { preserveScroll: true });
-    };
+    const hasAgendas = Object.keys(agendasGrouped).length > 0;
 
     return (
         <PublicLayout>
-            <PageHero />
+            <Head>
+                <title>Kalender Agenda & Kegiatan — SMK Muhammadiyah Bligo</title>
+                <meta name="description" content="Jadwal kalender akademik, ujian, perlombaan, dan kegiatan resmi SMK Muhammadiyah Bligo." />
+            </Head>
 
-            <section className="py-16 bg-white min-h-[50vh]">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl">
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[44vh] flex items-center py-24 lg:py-28">
+                <GeometricPattern />
 
-                    {/* Filters */}
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="mb-12"
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
                     >
-                        <div className="flex flex-nowrap overflow-x-auto gap-2 pb-4 hide-scrollbar">
-                            <button
-                                onClick={handleClearFilter}
-                                className={cn(
-                                    "px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all flex-shrink-0",
-                                    !activeFilter
-                                        ? "bg-primary-600 text-white shadow-md shadow-primary-600/20"
-                                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                                )}
-                            >
-                                {t('agenda.all_events')}
-                            </button>
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Agenda Sekolah</span>
+                        </motion.nav>
 
-                            {filterOptions.map((opt, i) => (
-                                <button
-                                    key={i}
-                                    onClick={() => handleFilter(opt.bulan, opt.tahun)}
-                                    className={cn(
-                                        "px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all flex-shrink-0",
-                                        activeFilter === opt.value
-                                            ? "bg-primary-600 text-white shadow-md shadow-primary-600/20"
-                                            : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                                    )}
-                                >
-                                    {currentLocale === 'en' ? opt.label_en : opt.label_id}
-                                </button>
-                            ))}
-                        </div>
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <CalendarDays className="w-3.5 h-3.5" />
+                            <span>Kalender Kegiatan Akademik</span>
+                        </motion.div>
+
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
+                            Agenda & Perhelatan Sekolah
+                        </motion.h1>
+
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
+                        >
+                            Pantau jadwal ujian, peringatan hari besar islam/nasional, workshop kejuruan, dan perhelatan resmi SMK Muhammadiyah Bligo.
+                        </motion.p>
                     </motion.div>
+                </div>
+            </section>
 
-                    {/* Content */}
-                    <div className="space-y-16">
-                        {Object.keys(agendasGrouped).length === 0 ? (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="text-center py-20 bg-neutral-50 rounded-3xl border border-neutral-100"
+            {/* Filter Periode Bar */}
+            <section className="py-6 bg-white border-b border-neutral-200/80 sticky top-16 z-30 shadow-xs">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 custom-scrollbar">
+                        <button
+                            onClick={() => handleFilterChange('')}
+                            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                !activeFilter
+                                    ? 'bg-primary-600 text-white shadow-xs'
+                                    : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                            }`}
+                        >
+                            Semua Agenda
+                        </button>
+                        {filterOptions.map((opt) => (
+                            <button
+                                key={opt.value}
+                                onClick={() => handleFilterChange(opt.value)}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                    activeFilter === opt.value
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
                             >
-                                <Calendar className="w-16 h-16 mx-auto mb-4 text-neutral-300" />
-                                <p className="text-neutral-500 font-medium">{t('agenda.empty_desc')}</p>
-                            </motion.div>
-                        ) : (
-                            Object.keys(agendasGrouped).sort().map((monthKey, idx) => {
-                                const agendas = agendasGrouped[monthKey];
-                                const dateForMonth = parseISO(`${monthKey}-01`);
-                                const monthLabel = format(dateForMonth, 'MMMM yyyy', { locale: dateFnsLocale });
-
-                                return (
-                                    <motion.div
-                                        key={monthKey}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.5, delay: idx * 0.1 }}
-                                        className="relative"
-                                    >
-                                        <h3 className="text-xl md:text-2xl font-bold text-neutral-900 mb-6 flex items-center gap-3">
-                                            <span className="w-8 h-1 rounded-full bg-gold-500 inline-block"></span>
-                                            {monthLabel}
-                                        </h3>
-
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
-                                            {agendas.map((agenda, i) => {
-                                                const translation = currentLocale === 'en' && agenda.translations?.en
-                                                    ? agenda.translations.en
-                                                    : agenda.translations?.id || {};
-
-                                                const startDate = parseISO(agenda.tanggal_mulai);
-                                                const endDate = agenda.tanggal_selesai ? parseISO(agenda.tanggal_selesai) : null;
-                                                const isSingleDay = !endDate || isSameDay(startDate, endDate);
-
-                                                return (
-                                                    <div
-                                                        key={agenda.id}
-                                                        className="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-sm hover:shadow-xl transition-all duration-300 flex items-start gap-4 sm:gap-6"
-                                                    >
-                                                        {/* Date Box */}
-                                                        <div
-                                                            className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex flex-col items-center justify-center text-white shadow-inner relative overflow-hidden"
-                                                            style={{ backgroundColor: agenda.warna }}
-                                                        >
-                                                            <div className="absolute inset-0 bg-black/10"></div>
-                                                            <span className="relative text-2xl sm:text-3xl font-bold leading-none mb-1">
-                                                                {format(startDate, 'd')}
-                                                            </span>
-                                                            <span className="relative text-xs font-medium uppercase tracking-wider opacity-90">
-                                                                {format(startDate, 'MMM', { locale: dateFnsLocale })}
-                                                            </span>
-                                                        </div>
-
-                                                        {/* Content section */}
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                                                <span
-                                                                    className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-bold uppercase tracking-wider"
-                                                                    style={{
-                                                                        backgroundColor: `${agenda.warna}15`,
-                                                                        color: agenda.warna
-                                                                    }}
-                                                                >
-                                                                    {getTipeBadge(agenda.tipe)}
-                                                                </span>
-                                                                {!isSingleDay && endDate && (
-                                                                    <span className="text-xs text-neutral-500 font-medium">
-                                                                        {format(startDate, 'd MMM')} - {format(endDate, 'd MMM yyyy', { locale: dateFnsLocale })}
-                                                                    </span>
-                                                                )}
-                                                            </div>
-
-                                                            <h4 className="font-bold text-neutral-900 text-base sm:text-lg mb-2 leading-tight group-hover:text-primary-600 transition-colors line-clamp-2">
-                                                                {translation.judul || agenda.judul_id || 'Untitled Event'}
-                                                            </h4>
-
-                                                            {translation.lokasi && (
-                                                                <div className="flex items-center text-xs sm:text-sm text-neutral-500 mb-3 gap-1.5 line-clamp-1">
-                                                                    <MapPin size={14} className="flex-shrink-0" />
-                                                                    <span className="truncate">{translation.lokasi}</span>
-                                                                </div>
-                                                            )}
-
-                                                            {/* We don't have show page yet, but user asked for GET /agenda/{agenda:slug} */}
-                                                            {/* Let's avoid dead link if show page isn't needed, but user mentioned GET /agenda/{agenda:slug} */}
-                                                            {agenda.slug && (
-                                                                <Link
-                                                                    href={route('agenda.show', { agenda: agenda.slug })}
-                                                                    className="inline-flex items-center text-sm font-semibold hover:gap-2 gap-1.5 transition-all"
-                                                                    style={{ color: agenda.warna }}
-                                                                >
-                                                                    {t('agenda.detail_link')}
-                                                                    <ArrowRight size={14} />
-                                                                </Link>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </motion.div>
-                                );
-                            })
-                        )}
+                                {i18n.language === 'en' ? opt.label_en : opt.label_id}
+                            </button>
+                        ))}
                     </div>
                 </div>
+            </section>
 
-                <style>{`
-                    .hide-scrollbar::-webkit-scrollbar {
-                        display: none;
-                    }
-                    .hide-scrollbar {
-                        -ms-overflow-style: none;
-                        scrollbar-width: none;
-                    }
-                `}</style>
+            {/* Agenda Timeline List Section */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-5xl mx-auto px-6 sm:px-8">
+                    {hasAgendas ? (
+                        <div className="space-y-12">
+                            {Object.entries(agendasGrouped).map(([monthGroup, items]) => (
+                                <div key={monthGroup} className="space-y-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-3 h-3 rounded-full bg-gold-500 shadow-xs" />
+                                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                                            {monthGroup}
+                                        </h2>
+                                        <div className="flex-1 h-px bg-neutral-200" />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-4">
+                                        {items.map((agenda) => {
+                                            const trans = agenda.translations?.[i18n.language] || agenda.translations?.id;
+                                            const startDate = parseISO(agenda.tanggal_mulai);
+                                            const dayNumber = format(startDate, 'dd');
+                                            const dayName = format(startDate, 'EEEE', { locale: currentLocale });
+
+                                            return (
+                                                <div
+                                                    key={agenda.id}
+                                                    className="group bg-white rounded-2xl border border-neutral-200/90 p-5 sm:p-6 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-6 hover:border-primary-300"
+                                                >
+                                                    <div className="flex items-start gap-5 min-w-0">
+                                                        {/* Date Badge */}
+                                                        <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary-900 border border-primary-200/60 flex flex-col items-center justify-center shrink-0 shadow-2xs group-hover:bg-primary-600 group-hover:text-white transition-colors duration-300">
+                                                            <span className="text-xl sm:text-2xl font-extrabold leading-none">{dayNumber}</span>
+                                                            <span className="text-[10px] uppercase font-bold tracking-wider mt-0.5 opacity-80">{dayName.slice(0, 3)}</span>
+                                                        </div>
+
+                                                        {/* Title & Metadata */}
+                                                        <div className="min-w-0">
+                                                            <span
+                                                                className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-1.5"
+                                                                style={{
+                                                                    backgroundColor: agenda.warna ? `${agenda.warna}15` : '#003f8715',
+                                                                    color: agenda.warna || '#003f87',
+                                                                }}
+                                                            >
+                                                                {agenda.tipe}
+                                                            </span>
+
+                                                            <h3 className="font-bold text-base sm:text-lg text-neutral-900 truncate group-hover:text-primary-600 transition-colors">
+                                                                <Link href={`/agenda/${agenda.slug}`}>
+                                                                    {trans?.judul || 'Kegiatan Sekolah'}
+                                                                </Link>
+                                                            </h3>
+
+                                                            <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500 mt-1.5">
+                                                                <div className="flex items-center gap-1">
+                                                                    <Clock className="w-3.5 h-3.5 text-neutral-400" />
+                                                                    <span>{format(startDate, 'HH:mm')} WIB</span>
+                                                                </div>
+
+                                                                {agenda.tempat && (
+                                                                    <div className="flex items-center gap-1">
+                                                                        <MapPin className="w-3.5 h-3.5 text-neutral-400" />
+                                                                        <span>{agenda.tempat}</span>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Detail Link Button */}
+                                                    <div className="shrink-0 self-end sm:self-center">
+                                                        <Link
+                                                            href={`/agenda/${agenda.slug}`}
+                                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-neutral-100 hover:bg-primary-600 text-neutral-700 hover:text-white transition-all duration-200"
+                                                        >
+                                                            <span>Rincian</span>
+                                                            <ArrowRight className="w-3.5 h-3.5" />
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <CalendarDays className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Tidak Ada Agenda Terjadwal</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Belum ada kalender kegiatan untuk periode yang Anda pilih.
+                            </p>
+                        </div>
+                    )}
+                </div>
             </section>
         </PublicLayout>
     );

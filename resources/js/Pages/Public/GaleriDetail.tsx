@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ChevronRight, Calendar, ArrowLeft, Image as ImageIcon, Eye } from 'lucide-react';
+import { ChevronRight, Calendar, ArrowLeft, Image as ImageIcon, Eye, Sparkles } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { Lightbox } from '@/Components/UI/Lightbox';
+import { TiltCard } from '@/Components/UI/TiltCard';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 
 interface AlbumDetail {
@@ -26,7 +27,7 @@ interface DetailProps {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -54,129 +55,132 @@ export default function GaleriDetail({ album, jsonLd }: DetailProps) {
 
     return (
         <PublicLayout jsonLd={jsonLd}>
-            <Head title={`${album.title} | ${t('galeri.detail_page_title')}`} />
+            <Head>
+                <title>{`${album.title} — Galeri SMK Muhammadiyah Bligo`}</title>
+                <meta name="description" content={album.description || album.title} />
+            </Head>
 
-            {/* HERO SECTION */}
-            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white pt-36 pb-20 overflow-hidden">
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden py-20 lg:py-28">
                 <GeometricPattern />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(201,168,76,0.15),transparent)] pointer-events-none" />
 
-                <div className="container mx-auto px-4 max-w-[1280px] relative z-1">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-4xl mx-auto px-6 sm:px-8 relative z-10 text-center">
                     <motion.div
                         variants={staggerContainer}
-                        initial="initial"
-                        animate="animate"
-                        className="max-w-3xl"
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col items-center"
                     >
                         {/* Breadcrumbs */}
-                        <motion.nav variants={fadeInUp} className="flex items-center space-x-2 text-sm text-white/60 mb-6" aria-label="Breadcrumb">
-                            <Link href="/" className="hover:text-white transition-colors duration-200">
-                                {t('nav.home')}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <Link href={route('galeri')} className="hover:text-white transition-colors duration-200">
-                                {t('galeri.breadcrumb')}
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <Link href="/galeri" className="hover:text-white transition-colors">
+                                Galeri
                             </Link>
-                            <ChevronRight size={14} className="text-white/40" />
-                            <span className="text-white/90 truncate max-w-[240px]">
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium truncate max-w-[200px]">
                                 {album.title}
                             </span>
                         </motion.nav>
 
-                        <motion.div variants={fadeInUp} className="flex items-center gap-3 text-gold-400 text-sm font-medium mb-3">
-                            <ImageIcon className="w-4 h-4 text-gold-400" />
-                            <span>
-                                {album.photo_count} {t('galeri.detail_photos_badge')}
+                        <motion.div variants={fadeInUp} className="mb-4">
+                            <span className="px-3.5 py-1 rounded-full text-xs font-bold bg-white/10 text-gold-300 border border-white/15 backdrop-blur-md flex items-center gap-1.5 shadow-xs">
+                                <ImageIcon className="w-3.5 h-3.5 text-gold-400" />
+                                {album.photo_count} Dokumentasi Foto
                             </span>
-                            {album.formatted_date && (
-                                <>
-                                    <span className="text-white/40">•</span>
-                                    <span className="flex items-center gap-1 text-white/80">
-                                        <Calendar className="w-3.5 h-3.5" />
-                                        {album.formatted_date}
-                                    </span>
-                                </>
-                            )}
                         </motion.div>
 
-                        <motion.h1 variants={fadeInUp} className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.2] mb-6 tracking-tight max-w-3xl"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
                             {album.title}
                         </motion.h1>
 
-                        {album.description && (
-                            <motion.p variants={fadeInUp} className="text-white/80 text-base sm:text-lg leading-relaxed">
-                                {album.description}
-                            </motion.p>
+                        {album.formatted_date && (
+                            <motion.div variants={fadeInUp} className="flex items-center gap-2 text-xs text-white/70">
+                                <Calendar className="w-3.5 h-3.5 text-gold-400" />
+                                <span>Tanggal Pelaksanaan: {album.formatted_date}</span>
+                            </motion.div>
                         )}
                     </motion.div>
                 </div>
-
-                <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
             </section>
 
-            {/* FOTO GRID */}
-            <section className="py-16 bg-neutral-50 min-h-screen">
-                <div className="container mx-auto px-4 max-w-[1280px]">
-                    <div className="mb-8">
-                        <Link
-                            href={route('galeri')}
-                            className="inline-flex items-center text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors"
-                        >
-                            <ArrowLeft className="w-4 h-4 mr-1.5" />
-                            <span>{t('galeri.back_to_all')}</span>
-                        </Link>
-                    </div>
+            {/* Photos Grid Section */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    {album.description && (
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-6 sm:p-8 shadow-xs max-w-3xl mx-auto mb-12 text-center text-xs sm:text-sm text-neutral-600 leading-relaxed font-normal">
+                            {album.description}
+                        </div>
+                    )}
 
-                    {album.photos.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    {album.photos && album.photos.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                             {album.photos.map((photo, idx) => (
-                                <motion.div
-                                    key={idx}
-                                    variants={fadeInUp}
-                                    initial="initial"
-                                    whileInView="animate"
-                                    viewport={{ once: true }}
-                                    onClick={() => openLightbox(idx)}
-                                    className="group relative aspect-square rounded-2xl overflow-hidden bg-neutral-200 cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300"
-                                >
-                                    <img
-                                        src={photo}
-                                        alt={`${album.title} - ${idx + 1}`}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        loading="lazy"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                        <div className="w-10 h-10 rounded-full bg-gold-500 text-white flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                                            <Eye className="w-5 h-5" />
+                                <TiltCard key={idx} maxTilt={6} className="h-full">
+                                    <div
+                                        onClick={() => openLightbox(idx)}
+                                        className="group aspect-4/3 relative rounded-2xl overflow-hidden bg-neutral-200 cursor-pointer shadow-xs hover:shadow-xl transition-all duration-300"
+                                    >
+                                        <img
+                                            src={photo}
+                                            alt={`${album.title} - Foto ${idx + 1}`}
+                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                                            loading="lazy"
+                                        />
+                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                            <div className="w-11 h-11 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg transform group-hover:scale-110 transition-transform">
+                                                <Eye className="w-5 h-5" />
+                                            </div>
                                         </div>
                                     </div>
-                                </motion.div>
+                                </TiltCard>
                             ))}
                         </div>
                     ) : (
-                        <div className="text-center py-20 bg-white rounded-3xl border border-neutral-200 p-8">
-                            <ImageIcon className="w-12 h-12 text-neutral-300 mx-auto mb-4" />
-                            <h3 className="text-lg font-bold text-neutral-800 mb-1">
-                                {t('galeri.empty_album_title')}
-                            </h3>
-                            <p className="text-neutral-500 text-sm">
-                                {t('galeri.empty_album_desc')}
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <ImageIcon className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Foto Belum Diunggah</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Belum ada berkas foto yang terdaftar dalam album ini.
                             </p>
                         </div>
                     )}
+
+                    <div className="mt-16 text-center">
+                        <Link
+                            href="/galeri"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-semibold transition-colors"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Kembali ke Galeri Kegiatan</span>
+                        </Link>
+                    </div>
                 </div>
             </section>
 
-            {/* LIGHTBOX COMPONENT */}
-            <Lightbox
-                isOpen={lightboxOpen}
-                onClose={() => setLightboxOpen(false)}
-                photos={album.photos}
-                currentIndex={currentIndex}
-                onIndexChange={setCurrentIndex}
-                title={album.title}
-                subtitle={`${album.photo_count} ${t('galeri.photos_count')} • ${album.formatted_date ?? ''}`}
-            />
+            {/* Lightbox Component */}
+            {lightboxOpen && (
+                <Lightbox
+                    photos={album.photos}
+                    currentIndex={currentIndex}
+                    onClose={() => setLightboxOpen(false)}
+                    onNavigate={(newIdx) => setCurrentIndex(newIdx)}
+                />
+            )}
         </PublicLayout>
     );
 }

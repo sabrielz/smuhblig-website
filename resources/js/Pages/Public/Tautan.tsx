@@ -1,15 +1,11 @@
 import { usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink, Globe, Link2, Sparkles } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { SharedProps, Pengaturan } from '@/types';
-import {
-    fadeInUp,
-    staggerContainer,
-} from '@/lib/motion';
+import { fadeInUp, staggerContainer } from '@/lib/motion';
 
-// Types
 interface TautanItem {
     id: number;
     label: string;
@@ -30,10 +26,9 @@ interface TautanProps {
     groupedLinks: GroupedLinks[];
 }
 
-// Geometric Pattern
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -41,139 +36,137 @@ const GeometricPattern = () => (
             <pattern id="geo-pattern-tautan" x="0" y="0" width="80" height="80" patternUnits="userSpaceOnUse">
                 <polygon points="40,4 76,22 76,58 40,76 4,58 4,22" fill="none" stroke="white" strokeWidth="1" />
                 <polygon points="40,16 64,28 64,52 40,64 16,52 16,28" fill="none" stroke="white" strokeWidth="0.5" />
+                <line x1="40" y1="4" x2="40" y2="76" stroke="white" strokeWidth="0.3" />
+                <line x1="4" y1="40" x2="76" y2="40" stroke="white" strokeWidth="0.3" />
             </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#geo-pattern-tautan)" />
     </svg>
 );
 
-// Page Hero (Small)
-const PageHero = () => (
-    <section className="relative bg-primary-900 overflow-hidden min-h-[320px] flex items-center">
-        <GeometricPattern />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl pt-24 pb-16">
-            <motion.div
-                variants={staggerContainer}
-                initial="hidden"
-                animate="visible"
-                className="max-w-3xl"
-            >
-                <motion.p
-                    variants={fadeInUp}
-                    className="text-xs font-bold tracking-[0.25em] uppercase text-gold-500 mb-3"
-                >
-                    AKSES CEPAT
-                </motion.p>
-                <motion.h1
-                    variants={fadeInUp}
-                    className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4"
-                >
-                    Tautan <span className="text-gold-500">Penting</span>
-                </motion.h1>
-                <motion.nav
-                    variants={fadeInUp}
-                    aria-label="Breadcrumb"
-                    className="flex items-center gap-2 text-sm text-white/60"
-                >
-                    <a href="/" className="hover:text-white transition-colors duration-200">
-                        Beranda
-                    </a>
-                    <ChevronRight size={14} className="text-white/40" />
-                    <span className="text-white/90">Tautan</span>
-                </motion.nav>
-            </motion.div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-white to-transparent" />
-    </section>
-);
-
-// Icon Renderer
-const IconRenderer = ({ iconName, className }: { iconName: string | null; className?: string }) => {
-    // Default fallback icon
-    const FallbackIcon = LucideIcons.Link2;
-
-    if (!iconName) return <FallbackIcon className={className} />;
-
-    // Capitalize first letter to match Lucide export names if needed
-    const formattedName = iconName.charAt(0).toUpperCase() + iconName.slice(1);
-
-    // Check if icon exists in LucideIcons
-    // @ts-expect-error LucideIcons dynamic lookup
-    const Icon = LucideIcons[formattedName] || LucideIcons[iconName] || FallbackIcon;
-
-    return <Icon className={className} />;
-};
-
 export default function Tautan({ pengaturan, groupedLinks }: TautanProps) {
-    const { locale } = usePage<SharedProps>().props;
-
     return (
         <PublicLayout>
-            <PageHero />
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[44vh] flex items-center py-24 lg:py-28">
+                <GeometricPattern />
 
-            <section className="py-16 lg:py-24 bg-white min-h-[50vh]">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                    {groupedLinks.length === 0 ? (
-                        <div className="text-center text-neutral-500 py-16">
-                            Belum ada tautan tersedia.
-                        </div>
-                    ) : (
-                        <div className="space-y-16">
-                            {groupedLinks.map((group, groupIndex) => (
-                                <motion.div
-                                    key={groupIndex}
-                                    initial="hidden"
-                                    whileInView="visible"
-                                    viewport={{ once: true, margin: "-100px" }}
-                                    variants={staggerContainer}
-                                >
-                                    <motion.h2
-                                        variants={fadeInUp}
-                                        className="text-2xl font-serif font-bold text-primary-600 mb-6 flex items-center gap-3"
-                                    >
-                                        <span className="w-8 h-px bg-gold-500 inline-block"></span>
-                                        {group.category || 'Lainnya'}
-                                    </motion.h2>
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                        {group.items.map((item, itemIndex) => (
-                                            <motion.a
-                                                key={item.id}
-                                                variants={fadeInUp}
-                                                href={item.url}
-                                                target={item.buka_tab_baru ? "_blank" : "_self"}
-                                                rel={item.buka_tab_baru ? "noopener noreferrer" : undefined}
-                                                className="group relative bg-white border border-neutral-100 hover:border-primary-600 rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-primary-600/5 block overflow-hidden"
-                                            >
-                                                {/* Hover line indicator */}
-                                                <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary-600 to-gold-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
+                    <motion.div
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
+                    >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
+                        >
+                            <a href="/" className="hover:text-white transition-colors">
+                                Beranda
+                            </a>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Tautan Penting</span>
+                        </motion.nav>
 
-                                                <div className="flex items-start gap-4 flex-nowrap">
-                                                    <div className="flex-shrink-0 w-12 h-12 rounded-full bg-neutral-50 group-hover:bg-primary-600/5 border border-neutral-100 group-hover:border-primary-600/20 flex items-center justify-center transition-colors duration-300">
-                                                        <IconRenderer iconName={item.icon_name} className="w-6 h-6 text-primary-600" />
-                                                    </div>
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <Link2 className="w-3.5 h-3.5" />
+                            <span>Direktori Akses Eksternal & Internal</span>
+                        </motion.div>
 
-                                                    <div className="flex-1 min-w-0 pr-8">
-                                                        <h3 className="text-lg font-bold text-neutral-900 group-hover:text-primary-600 transition-colors truncate mb-1">
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
+                            Direktori Tautan & Layanan Digital
+                        </motion.h1>
+
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
+                        >
+                            Akses langsung menuju portal akademik, Learning Management System (LMS), Dapodik Kemdikbud, dan jejaring pendidikan Muhammadiyah.
+                        </motion.p>
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* Links Content */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    {groupedLinks.length > 0 ? (
+                        <div className="space-y-12">
+                            {groupedLinks.map((group, gIdx) => (
+                                <div key={gIdx} className="space-y-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-3 h-3 rounded-full bg-primary-600 shadow-xs" />
+                                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                                            {group.category || 'Layanan Utama'}
+                                        </h2>
+                                        <div className="flex-1 h-px bg-neutral-200" />
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        {group.items.map((item) => {
+                                            const IconComponent = item.icon_name
+                                                ? ((LucideIcons as any)[item.icon_name] || Globe)
+                                                : Globe;
+
+                                            return (
+                                                <a
+                                                    key={item.id}
+                                                    href={item.url}
+                                                    target={item.buka_tab_baru ? '_blank' : '_self'}
+                                                    rel="noopener noreferrer"
+                                                    className="group bg-white rounded-2xl border border-neutral-200/90 p-6 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between hover:border-primary-300 hover:-translate-y-1"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center justify-between mb-4">
+                                                            <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary-600 group-hover:text-white transition-all duration-300">
+                                                                <IconComponent className="w-6 h-6 stroke-[1.8]" />
+                                                            </div>
+                                                            <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 group-hover:text-primary-600 group-hover:bg-primary-50 transition-colors">
+                                                                <ExternalLink className="w-4 h-4" />
+                                                            </div>
+                                                        </div>
+
+                                                        <h3 className="font-bold text-base sm:text-lg text-neutral-900 group-hover:text-primary-600 transition-colors leading-snug">
                                                             {item.label}
                                                         </h3>
+
                                                         {item.description && (
-                                                            <p className="text-sm text-neutral-500 line-clamp-2 leading-relaxed">
+                                                            <p className="mt-2 text-xs sm:text-sm text-neutral-500 line-clamp-2 leading-relaxed">
                                                                 {item.description}
                                                             </p>
                                                         )}
                                                     </div>
-                                                </div>
 
-                                                <div className="absolute right-6 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-50 group-hover:bg-primary-600 flex items-center justify-center transition-colors duration-300">
-                                                    <ExternalLink className="w-4 h-4 text-neutral-500 group-hover:text-white transition-colors" />
-                                                </div>
-                                            </motion.a>
-                                        ))}
+                                                    <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-semibold text-primary-600">
+                                                        <span>Kunjungi Website</span>
+                                                        <span className="text-[11px] text-neutral-400 font-normal truncate max-w-[140px]">
+                                                            {item.url.replace(/^https?:\/\//, '')}
+                                                        </span>
+                                                    </div>
+                                                </a>
+                                            );
+                                        })}
                                     </div>
-                                </motion.div>
+                                </div>
                             ))}
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <Link2 className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Tautan Belum Tersedia</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Direktori tautan resmi akan segera diperbarui.
+                            </p>
                         </div>
                     )}
                 </div>

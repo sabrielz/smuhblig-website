@@ -1,10 +1,10 @@
 import React from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Phone, Mail, MapPin, Clock, Send, ChevronRight, Sparkles, MessageSquare, ExternalLink } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { InfoDanPeta } from '@/Components/Public/Kontak/InfoDanPeta';
-import { TautanSection } from '@/Components/Public/Kontak/TautanSection';
 import { FormKontak } from '@/Components/Public/Kontak/FormKontak';
 import { FaqSingkatSection, FaqKontakItem } from '@/Components/Public/Kontak/FaqSingkatSection';
 import { staggerContainer, fadeInUp } from '@/lib/motion';
@@ -19,7 +19,7 @@ interface KontakProps {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -35,68 +35,162 @@ const GeometricPattern = () => (
     </svg>
 );
 
-const FallbackTautan: Tautan[] = [
-    { id: 1, label: 'Pendaftaran Online', url: 'https://spmb.smkmuhbligo.sch.id/', deskripsi: 'Penerimaan Peserta Didik Baru', icon_name: 'Globe', kategori: null, is_active: true, buka_tab_baru: true },
-    { id: 2, label: 'LMS', url: 'https://lms.smkmuhbligo.sch.id/', deskripsi: 'Platform pembelajaran digital sekolah', icon_name: 'ExternalLink', kategori: null, is_active: true, buka_tab_baru: true },
-    { id: 3, label: 'Portal', url: 'https://portal.smkmuhbligo.sch.id/', deskripsi: 'Akses nilai, absensi, dan informasi akademik', icon_name: 'Link', kategori: null, is_active: true, buka_tab_baru: true },
-];
-
 export default function Kontak({ pengaturan, tautan, kontenInfo, faqUmum }: KontakProps) {
     const { t } = useTranslation();
-    const displayTautan = tautan && tautan.length > 0 ? tautan : FallbackTautan;
 
     return (
         <PublicLayout>
             <Head>
-                <title>Kontak — SMK Muhammadiyah Bligo</title>
+                <title>Kontak & Lokasi — SMK Muhammadiyah Bligo</title>
+                <meta name="description" content="Hubungi kami untuk informasi pendaftaran, kerjasama industri, atau layanan administrasi sekolah." />
             </Head>
 
-            {/* Page Hero */}
-            <section className="relative bg-primary-900 overflow-hidden min-h-[360px] flex items-center">
+            {/* Page Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[46vh] flex items-center py-24 lg:py-28">
                 <GeometricPattern />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
 
-                <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-24 lg:py-32">
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
                     <motion.div
                         variants={staggerContainer}
                         initial="hidden"
                         animate="visible"
                         className="max-w-3xl"
                     >
-                        <motion.p
+                        {/* Breadcrumbs */}
+                        <motion.nav
                             variants={fadeInUp}
-                            className="text-xs font-bold tracking-[0.25em] uppercase text-gold-500 mb-4"
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
                         >
-                            {t('kontak.eyebrow')}
-                        </motion.p>
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Hubungi Kami</span>
+                        </motion.nav>
+
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>Pusat Layanan Informasi Terpadu</span>
+                        </motion.div>
+
                         <motion.h1
                             variants={fadeInUp}
-                            className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6"
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
                         >
-                            {t('kontak.hero_headline_1')}{' '}
-                            <span className="text-gold-500">{t('kontak.hero_headline_2')}</span>
+                            Terhubung Langsung dengan Sekolah Kami
                         </motion.h1>
+
                         <motion.p
                             variants={fadeInUp}
-                            className="text-lg text-white/70 leading-relaxed max-w-2xl"
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
                         >
-                            {t('kontak.hero_subheadline')}
+                            Kami siap membantu memberikan penjelasan seputar pendaftaran siswa baru, program keahlian, kemitraan magang kerja, atau keperluan silaturahmi pendidikan.
                         </motion.p>
                     </motion.div>
                 </div>
             </section>
 
-            {/* Info Dan Peta */}
-            <InfoDanPeta pengaturan={pengaturan} kontenInfo={kontenInfo} />
+            {/* Quick Contact Info Cards */}
+            <section className="py-12 bg-white relative z-20 -mt-16">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div className="bg-white rounded-2xl border border-neutral-200/90 p-6 shadow-md hover:shadow-lg transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center mb-4">
+                                <MapPin className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-neutral-900">Alamat Kampus</h3>
+                            <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                                {pengaturan?.site_address || 'Jl. Raya Bligo No. 1, Buaran, Kab. Pekalongan, Jawa Tengah 51171'}
+                            </p>
+                        </div>
 
-            {/* Tautan Penting */}
-            <TautanSection tautan={displayTautan} />
+                        <div className="bg-white rounded-2xl border border-neutral-200/90 p-6 shadow-md hover:shadow-lg transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                                <Phone className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-neutral-900">Telepon / WhatsApp</h3>
+                            <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                                {pengaturan?.site_phone || '(0285) 4416123'}
+                            </p>
+                        </div>
 
-            {/* FAQ Singkat Sebelum Form */}
-            <FaqSingkatSection faqs={faqUmum} />
+                        <div className="bg-white rounded-2xl border border-neutral-200/90 p-6 shadow-md hover:shadow-lg transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center mb-4">
+                                <Mail className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-neutral-900">Email Resmi</h3>
+                            <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                                {pengaturan?.site_email || 'info@smkmuhbligo.sch.id'}
+                            </p>
+                        </div>
 
-            {/* Form Kontak */}
-            <FormKontak />
+                        <div className="bg-white rounded-2xl border border-neutral-200/90 p-6 shadow-md hover:shadow-lg transition-all">
+                            <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
+                                <Clock className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-neutral-900">Jam Layanan Kantor</h3>
+                            <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                                Senin – Jumat: 07.00 – 15.30 WIB<br />Sabtu: 07.00 – 12.00 WIB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Form & Map Section */}
+            <section className="py-16 lg:py-24 bg-neutral-50">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                        {/* Form Kontak */}
+                        <div className="lg:col-span-7 bg-white rounded-3xl border border-neutral-200/90 p-8 sm:p-10 shadow-sm">
+                            <div className="mb-8">
+                                <span className="text-xs font-bold uppercase tracking-wider text-primary-600 font-mono">Kirim Pesan</span>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-neutral-900 mt-1">
+                                    Sampaikan Pertanyaan atau Aspirasi
+                                </h2>
+                                <p className="text-xs sm:text-sm text-neutral-500 mt-2">
+                                    Tim administrasi kami akan menanggapi pesan Anda secepat mungkin pada jam kerja aktif.
+                                </p>
+                            </div>
+                            <FormKontak />
+                        </div>
+
+                        {/* Peta Lokasi */}
+                        <div className="lg:col-span-5 space-y-6">
+                            <div className="bg-white rounded-3xl border border-neutral-200/90 p-6 shadow-sm overflow-hidden">
+                                <div className="mb-4">
+                                    <h3 className="font-bold text-base text-neutral-900">Peta Navigasi Kampus</h3>
+                                    <p className="text-xs text-neutral-500">Kunjungi langsung sekolah kami dengan rute tercepat.</p>
+                                </div>
+                                <div className="aspect-4/3 w-full rounded-2xl overflow-hidden bg-neutral-100 border border-neutral-200">
+                                    <iframe
+                                        title="Peta Lokasi SMK Muhammadiyah Bligo"
+                                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.0381691230113!2d109.664426!3d-6.942767!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7024225b271d5b%3A0xc32c914bfba3cbdf!2sSMK%20Muhammadiyah%20Bligo!5e0!3m2!1sid!2sid!4v1620000000000!5m2!1sid!2sid"
+                                        className="w-full h-full border-0"
+                                        allowFullScreen
+                                        loading="lazy"
+                                        referrerPolicy="no-referrer-when-downgrade"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* FAQ Ringkas Section */}
+            {faqUmum && faqUmum.length > 0 && (
+                <section className="py-16 lg:py-20 bg-white border-t border-neutral-200/80">
+                    <div className="max-w-4xl mx-auto px-6 sm:px-8">
+                        <FaqSingkatSection items={faqUmum} />
+                    </div>
+                </section>
+            )}
         </PublicLayout>
     );
 }

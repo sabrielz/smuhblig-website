@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Briefcase, CheckCircle2 } from 'lucide-react';
-import { fadeInUp, staggerContainer, scaleIn } from '@/lib/motion';
+import { Briefcase, CheckCircle2, Award } from 'lucide-react';
+import { fadeInUp, staggerContainer, scaleIn, springHover } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { JurusanData } from './JurusanHero';
 
@@ -40,19 +40,26 @@ export default function JurusanFeatures({ jurusan }: JurusanFeaturesProps) {
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true, margin: "-100px" }}
-                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
                         >
                             {jurusan.kompetensi.map((item, idx) => (
                                 <motion.div
                                     key={idx}
                                     variants={fadeInUp}
-                                    transition={{ duration: 0.3 }}
-                                    className="bg-transparent hover:bg-white border-b border-gray-200 hover:border-transparent rounded-xl px-5 py-6 hover:shadow-lg transition-all duration-300 flex items-start gap-4"
+                                    whileHover={springHover}
+                                    className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-xs hover:shadow-lg transition-shadow duration-300 flex items-start gap-4 relative overflow-hidden group"
                                 >
-                                    <span className="font-mono text-xs opacity-40 font-bold block pt-1" style={{ color: jurusan.color_start }}>
+                                    <div
+                                        className="w-1.5 h-full absolute left-0 top-0 transition-opacity duration-300 opacity-60 group-hover:opacity-100"
+                                        style={{ backgroundColor: jurusan.color_start || '#003f87' }}
+                                    />
+                                    <span
+                                        className="font-mono text-xs font-bold px-2 py-1 rounded-md bg-neutral-100 shrink-0 group-hover:text-white group-hover:bg-primary-900 transition-colors"
+                                        style={{ color: jurusan.color_start }}
+                                    >
                                         {(idx + 1).toString().padStart(2, '0')}
                                     </span>
-                                    <p className="font-medium text-neutral-800 text-base leading-relaxed">{item}</p>
+                                    <p className="font-semibold text-neutral-800 text-sm sm:text-base leading-relaxed">{item}</p>
                                 </motion.div>
                             ))}
                         </motion.div>
@@ -64,10 +71,10 @@ export default function JurusanFeatures({ jurusan }: JurusanFeaturesProps) {
 
             {/* --- SECTION 4: PROSPEK KARIR --- */}
             <section className="py-24 relative overflow-hidden" style={{ backgroundColor: jurusan.color_start || 'var(--color-primary-900)' }}>
-                <div className="absolute inset-0 bg-black/10"></div>
+                <div className="absolute inset-0 bg-black/15 pointer-events-none"></div>
                 <div className="container mx-auto px-4 lg:px-8 max-w-7xl relative z-10">
                     <motion.div variants={fadeInUp} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mb-12">
-                        <span className="text-sm font-semibold tracking-widest text-white/50 uppercase mb-4 block">
+                        <span className="text-sm font-semibold tracking-widest text-white/60 uppercase mb-4 block">
                             {t('jurusan.careers_badge')}
                         </span>
                         <h2 className="text-3xl lg:text-4xl font-serif font-bold text-white">
@@ -87,12 +94,14 @@ export default function JurusanFeatures({ jurusan }: JurusanFeaturesProps) {
                                 <motion.div
                                     key={idx}
                                     variants={scaleIn}
-                                    className="bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl px-6 py-5 border border-white/5 transition-all duration-300 flex items-center gap-4"
+                                    whileHover={{ y: -4, scale: 1.02 }}
+                                    transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+                                    className="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-2xl px-6 py-5 border border-white/15 shadow-sm transition-all duration-300 flex items-center gap-4"
                                 >
-                                    <div className="w-10 h-10 rounded-full bg-gold-500/20 text-gold-500 flex items-center justify-center shrink-0">
+                                    <div className="w-11 h-11 rounded-xl bg-gold-500/25 text-gold-300 flex items-center justify-center shrink-0 border border-gold-400/30">
                                         <Briefcase className="w-5 h-5" />
                                     </div>
-                                    <p className="font-semibold text-white leading-tight">{item}</p>
+                                    <p className="font-semibold text-white text-sm sm:text-base leading-snug">{item}</p>
                                 </motion.div>
                             ))}
                         </motion.div>
@@ -115,14 +124,18 @@ export default function JurusanFeatures({ jurusan }: JurusanFeaturesProps) {
                     </motion.div>
 
                     {jurusan.fasilitas?.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
                             {jurusan.fasilitas.map((item, idx) => (
-                                <div key={idx} className="flex items-start gap-4 p-4 lg:p-5 rounded-2xl bg-gray-50 border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all">
-                                    <div className="shrink-0 mt-0.5">
-                                        <CheckCircle2 className="w-5 h-5" style={{ color: jurusan.color_start }} />
+                                <motion.div
+                                    key={idx}
+                                    whileHover={{ y: -2 }}
+                                    className="flex items-start gap-4 p-5 rounded-2xl bg-neutral-50/80 border border-neutral-200/60 hover:border-neutral-300 hover:bg-white hover:shadow-md transition-all duration-200"
+                                >
+                                    <div className="shrink-0 mt-0.5 p-1.5 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100">
+                                        <CheckCircle2 className="w-4 h-4" />
                                     </div>
-                                    <p className="text-gray-800 font-medium leading-relaxed">{item}</p>
-                                </div>
+                                    <p className="text-neutral-800 font-medium leading-relaxed text-sm sm:text-base">{item}</p>
+                                </motion.div>
                             ))}
                         </div>
                     ) : (

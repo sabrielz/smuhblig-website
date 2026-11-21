@@ -2,12 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { ChevronRight, GraduationCap, Briefcase, BookOpen, Search } from 'lucide-react';
+import { ChevronRight, GraduationCap, Briefcase, BookOpen, Search, Users, Award, Mail } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { Badge } from '@/Components/UI/Badge';
-import { Input } from '@/Components/UI/Input';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
-import { cn } from '@/lib/utils';
 
 interface GuruItem {
     id: number;
@@ -38,7 +35,7 @@ interface Props {
 
 const GeometricPattern = () => (
     <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04]"
+        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
     >
@@ -61,243 +58,222 @@ export default function GuruPublik({ guruList, jurusans }: Props) {
 
     const filteredList = useMemo(() => {
         return guruList.filter((item) => {
-            // Filter tab kelompok
             if (activeTab !== 'semua' && item.kelompok !== activeTab) {
                 return false;
             }
 
-            // Filter jurusan
             if (selectedJurusan !== 'semua') {
                 if (String(item.jurusan_id) !== selectedJurusan) {
                     return false;
                 }
             }
 
-            // Filter keyword pencarian
             if (searchQuery.trim()) {
                 const q = searchQuery.toLowerCase();
                 const matchNama = item.nama_lengkap.toLowerCase().includes(q);
                 const matchJabatan = item.jabatan.toLowerCase().includes(q);
                 const matchMapel = item.mapel ? item.mapel.toLowerCase().includes(q) : false;
-                if (!matchNama && !matchJabatan && !matchMapel) {
-                    return false;
-                }
+                return matchNama || matchJabatan || matchMapel;
             }
 
             return true;
         });
     }, [guruList, activeTab, selectedJurusan, searchQuery]);
 
-    const titleText = t('guru.title');
-    const subtitleText = t('guru.subtitle');
-
     return (
         <PublicLayout>
-            <Head title={`${titleText} | SMK Muhammadiyah Bligo`} />
+            <Head>
+                <title>Pendidik & Tenaga Kependidikan — SMK Muhammadiyah Bligo</title>
+                <meta name="description" content="Profil dewan guru profesional dan staf tenaga kependidikan berdedikasi SMK Muhammadiyah Bligo." />
+            </Head>
 
-            {/* Hero Section */}
-            <section className="relative bg-primary-900 overflow-hidden min-h-[320px] flex items-center">
+            {/* Hero Header */}
+            <section className="relative bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 text-white overflow-hidden min-h-[44vh] flex items-center py-24 lg:py-28">
                 <GeometricPattern />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-600/60 via-transparent to-primary-900" />
-                <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-20 lg:py-28">
-                    {/* Breadcrumbs */}
-                    <div className="flex items-center gap-2 text-xs md:text-sm text-primary-200 mb-4">
-                        <Link href="/" className="hover:text-white transition-colors">
-                            {t('nav.home')}
-                        </Link>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        <span className="text-white font-medium">{titleText}</span>
-                    </div>
 
-                    <h1 className="text-display-lg md:text-display-xl font-bold text-white mb-4">
-                        {titleText}
-                    </h1>
-                    <p className="text-base md:text-lg text-primary-100 max-w-2xl">
-                        {subtitleText}
-                    </p>
-                </div>
-            </section>
+                <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary-600/30 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-gold-500/15 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Filter Section */}
-            <section className="py-8 bg-neutral-50 border-b border-neutral-200 sticky top-16 z-30 shadow-xs backdrop-blur-md bg-neutral-50/90">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl space-y-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        {/* Tab Kelompok */}
-                        <div className="flex bg-neutral-200/80 p-1 rounded-xl w-fit">
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('semua')}
-                                className={cn(
-                                    'px-4 py-2 text-sm font-semibold rounded-lg transition-all',
-                                    activeTab === 'semua'
-                                        ? 'bg-white text-primary-600 shadow-xs'
-                                        : 'text-neutral-600 hover:text-neutral-900'
-                                )}
-                            >
-                                {t('guru.tab_all')}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('guru')}
-                                className={cn(
-                                    'px-4 py-2 text-sm font-semibold rounded-lg transition-all',
-                                    activeTab === 'guru'
-                                        ? 'bg-white text-primary-600 shadow-xs'
-                                        : 'text-neutral-600 hover:text-neutral-900'
-                                )}
-                            >
-                                {t('guru.tab_guru')}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('tendik')}
-                                className={cn(
-                                    'px-4 py-2 text-sm font-semibold rounded-lg transition-all',
-                                    activeTab === 'tendik'
-                                        ? 'bg-white text-primary-600 shadow-xs'
-                                        : 'text-neutral-600 hover:text-neutral-900'
-                                )}
-                            >
-                                {t('guru.tab_tendik')}
-                            </button>
-                        </div>
-
-                        {/* Search Input */}
-                        <div className="relative w-full md:w-72">
-                            <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <Input
-                                placeholder={t('guru.search_placeholder')}
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="pl-9 bg-white"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Filter Jurusan (Chips) */}
-                    {activeTab !== 'tendik' && jurusans.length > 0 && (
-                        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                            <span className="text-xs font-semibold text-neutral-500 whitespace-nowrap mr-1">
-                                {t('guru.program_label')}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => setSelectedJurusan('semua')}
-                                className={cn(
-                                    'px-3 py-1 text-xs rounded-full font-medium transition-colors whitespace-nowrap',
-                                    selectedJurusan === 'semua'
-                                        ? 'bg-primary-600 text-white'
-                                        : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-100'
-                                )}
-                            >
-                                {t('guru.all_programs')}
-                            </button>
-                            {jurusans.map((j) => (
-                                <button
-                                    key={j.id}
-                                    type="button"
-                                    onClick={() => setSelectedJurusan(String(j.id))}
-                                    className={cn(
-                                        'px-3 py-1 text-xs rounded-full font-medium transition-colors whitespace-nowrap',
-                                        selectedJurusan === String(j.id)
-                                            ? 'bg-primary-600 text-white'
-                                            : 'bg-white text-neutral-600 border border-neutral-200 hover:bg-neutral-100'
-                                    )}
-                                >
-                                    {j.nama}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </section>
-
-            {/* Directory Grid */}
-            <section className="py-16 bg-white min-h-[500px]">
-                <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                    {filteredList.length === 0 ? (
-                        <div className="text-center py-20 bg-neutral-50 rounded-2xl border border-dashed border-neutral-300">
-                            <GraduationCap className="w-12 h-12 text-neutral-400 mx-auto mb-3" />
-                            <h3 className="text-lg font-semibold text-neutral-900">
-                                {t('guru.not_found')}
-                            </h3>
-                            <p className="text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
-                                {t('pencarian.not_found_desc', { keyword: searchQuery })}
-                            </p>
-                        </div>
-                    ) : (
-                        <motion.div
-                            variants={staggerContainer}
-                            initial="initial"
-                            animate="animate"
-                            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
+                    <motion.div
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
+                        className="max-w-3xl"
+                    >
+                        {/* Breadcrumbs */}
+                        <motion.nav
+                            variants={fadeInUp}
+                            className="flex items-center gap-2 text-white/60 text-xs sm:text-sm mb-6"
+                            aria-label="Breadcrumb"
                         >
-                            {filteredList.map((item) => (
-                                <motion.div
-                                    key={item.id}
-                                    variants={fadeInUp}
-                                    className="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow group flex flex-col"
+                            <Link href="/" className="hover:text-white transition-colors">
+                                {t('nav.home') || 'Beranda'}
+                            </Link>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span className="text-gold-300 font-medium">Guru & Tendik</span>
+                        </motion.nav>
+
+                        <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <Users className="w-3.5 h-3.5" />
+                            <span>Pendidik & Tenaga Kependidikan</span>
+                        </motion.div>
+
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.15] mb-6 tracking-tight"
+                            style={{ fontFamily: 'Playfair Display, Georgia, serif' }}
+                        >
+                            Sosok Inspiratif di Balik Prestasi Siswa
+                        </motion.h1>
+
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/80 leading-relaxed font-normal"
+                        >
+                            Tenaga pendidik bersertifikasi profesional dengan latar belakang keilmuan yang kompeten serta staf administrasi yang berdedikasi tinggi.
+                        </motion.p>
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* Filter Tabs & Search Bar */}
+            <section className="py-6 bg-white border-b border-neutral-200/80 sticky top-16 z-30 shadow-xs">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
+                        {/* Tabs kelompok */}
+                        <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 custom-scrollbar">
+                            <button
+                                onClick={() => setActiveTab('semua')}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                    activeTab === 'semua'
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
+                            >
+                                Semua Staf ({guruList.length})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('guru')}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                    activeTab === 'guru'
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
+                            >
+                                Dewan Guru
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('tendik')}
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+                                    activeTab === 'tendik'
+                                        ? 'bg-primary-600 text-white shadow-xs'
+                                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
+                                }`}
+                            >
+                                Tenaga Kependidikan
+                            </button>
+                        </div>
+
+                        {/* Search & Jurusan Filter */}
+                        <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                            {jurusans.length > 0 && activeTab !== 'tendik' && (
+                                <select
+                                    value={selectedJurusan}
+                                    onChange={(e) => setSelectedJurusan(e.target.value)}
+                                    className="w-full sm:w-48 px-3 py-2 text-xs rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 bg-white"
                                 >
-                                    {/* Image Container */}
-                                    <div className="relative aspect-[4/5] bg-neutral-100 overflow-hidden">
+                                    <option value="semua">Semua Program Keahlian</option>
+                                    {jurusans.map((j) => (
+                                        <option key={j.id} value={String(j.id)}>
+                                            {j.nama}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
+
+                            <div className="w-full sm:w-64 relative">
+                                <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                <input
+                                    type="text"
+                                    placeholder="Cari nama atau mapel..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Guru & Tendik Grid List */}
+            <section className="py-16 lg:py-24 bg-neutral-50/60 min-h-[500px]">
+                <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                    {filteredList.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-8">
+                            {filteredList.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className="group bg-white rounded-2xl border border-neutral-200/90 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1.5"
+                                >
+                                    {/* Photo Container */}
+                                    <div className="aspect-3/4 relative overflow-hidden bg-neutral-100">
                                         {item.foto_url ? (
                                             <img
                                                 src={item.foto_url}
                                                 alt={item.nama_lengkap}
+                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter group-hover:brightness-105"
                                                 loading="lazy"
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex flex-col items-center justify-center text-neutral-400 p-6 bg-gradient-to-b from-neutral-100 to-neutral-200">
-                                                <GraduationCap className="w-16 h-16 stroke-1 mb-2 opacity-60" />
-                                                <span className="text-xs uppercase tracking-wider font-semibold opacity-75">
-                                                    {item.kelompok === 'guru' ? t('guru.label_guru') : t('guru.label_tendik')}
-                                                </span>
+                                            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary-900 to-primary-700 text-white p-4 text-center">
+                                                <GraduationCap className="w-16 h-16 text-gold-400 mb-2 stroke-[1.2]" />
+                                                <span className="text-xs font-semibold opacity-75">{item.nama}</span>
                                             </div>
                                         )}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-                                        <div className="absolute top-3 right-3">
-                                            <Badge
-                                                variant={item.kelompok === 'guru' ? 'primary' : 'neutral'}
-                                                size="sm"
-                                                className="shadow-xs backdrop-blur-xs"
-                                            >
-                                                {item.kelompok === 'guru' ? t('guru.label_guru') : t('guru.label_tendik')}
-                                            </Badge>
-                                        </div>
+                                        <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/95 text-primary-900 backdrop-blur-md shadow-xs capitalize">
+                                            {item.kelompok}
+                                        </span>
                                     </div>
 
-                                    {/* Info Details */}
-                                    <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                                    {/* Info Block */}
+                                    <div className="p-5 flex flex-col flex-1 justify-between text-center">
                                         <div>
-                                            <h3 className="font-bold text-neutral-900 group-hover:text-primary-600 transition-colors line-clamp-2">
+                                            <h3 className="font-bold text-base text-neutral-900 group-hover:text-primary-600 transition-colors line-clamp-2">
                                                 {item.nama_lengkap}
                                             </h3>
 
-                                            <p className="text-sm font-medium text-primary-600 mt-1 flex items-center gap-1.5">
-                                                <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-                                                <span>{item.jabatan}</span>
+                                            <p className="text-xs font-semibold text-gold-700 mt-1">
+                                                {item.jabatan}
                                             </p>
 
                                             {item.mapel && (
-                                                <p className="text-xs text-neutral-500 mt-1 flex items-start gap-1.5">
-                                                    <BookOpen className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                                                    <span>{item.mapel}</span>
+                                                <p className="text-xs text-neutral-500 mt-1.5 line-clamp-2">
+                                                    Pengampu: <strong className="text-neutral-700 font-medium">{item.mapel}</strong>
                                                 </p>
                                             )}
-                                        </div>
 
-                                        {item.jurusan && (
-                                            <div className="pt-2 border-t border-neutral-100">
-                                                <span className="text-xs font-semibold text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded-md">
+                                            {item.jurusan && (
+                                                <span className="inline-block mt-2 px-2 py-0.5 rounded-md bg-neutral-100 text-[11px] text-neutral-600 font-medium">
                                                     {item.jurusan.nama}
                                                 </span>
-                                            </div>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
-                                </motion.div>
+                                </div>
                             ))}
-                        </motion.div>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-3xl border border-neutral-200/90 p-16 text-center max-w-xl mx-auto shadow-xs">
+                            <Users className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                            <h3 className="font-bold text-lg text-neutral-800">Data Pendidik Tidak Ditemukan</h3>
+                            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+                                Coba cari dengan kata kunci lain atau pilih kelompok staf yang berbeda.
+                            </p>
+                        </div>
                     )}
                 </div>
             </section>
