@@ -1,0 +1,32 @@
+# SMK Muhammadiyah Bligo
+
+> SMK Muhammadiyah Bligo adalah sekolah menengah kejuruan (SMK) swasta di bawah Persyarikatan Muhammadiyah, berlokasi di Bligo, Kabupaten Pekalongan, Jawa Tengah, Indonesia. Tagline: "Mencetak Generasi Unggul Berakhlak Mulia". Situs ini adalah website profil resmi sekolah (bahasa Indonesia, dengan versi bahasa Inggris).
+
+Sekolah menyelenggarakan lima program keahlian (jurusan): Akuntansi dan Keuangan Lembaga (AKL), Farmasi Klinis dan Komunitas (FKK), Teknik Komputer dan Jaringan (TKJ), Teknik Kendaraan Ringan Otomotif (TKR), serta Teknik dan Bisnis Sepeda Motor (TSM). Pendaftaran siswa baru (SPMB) dilayani di https://spmb.smkmuhbligo.sch.id.
+
+## Halaman utama
+
+- [Beranda](https://smkmuhbligo.sch.id/): Ringkasan sekolah, statistik, jurusan, prestasi, berita terbaru, testimoni, dan mitra industri.
+- [Tentang](https://smkmuhbligo.sch.id/tentang): Profil, sejarah, visi-misi, dan struktur organisasi sekolah.
+- [Jurusan](https://smkmuhbligo.sch.id/jurusan): Lima program keahlian beserta kompetensi dan prospek kerja.
+- [Guru & Tendik](https://smkmuhbligo.sch.id/guru): Daftar guru dan tenaga kependidikan.
+- [Fasilitas](https://smkmuhbligo.sch.id/fasilitas): Ruang praktik, sarana umum, olahraga, dan ibadah.
+- [Ekstrakurikuler](https://smkmuhbligo.sch.id/ekstrakurikuler): Kegiatan minat dan bakat siswa.
+- [Prestasi](https://smkmuhbligo.sch.id/prestasi): Penghargaan dan kejuaraan siswa.
+- [Kontak](https://smkmuhbligo.sch.id/kontak): Alamat, peta lokasi, dan formulir kontak.
+
+## Informasi & publikasi
+
+- [Berita](https://smkmuhbligo.sch.id/berita): Artikel dan berita kegiatan sekolah.
+- [Pengumuman](https://smkmuhbligo.sch.id/pengumuman): Pengumuman resmi sekolah.
+- [Agenda](https://smkmuhbligo.sch.id/agenda): Kalender kegiatan (unduhan .ics tersedia).
+- [Galeri](https://smkmuhbligo.sch.id/galeri): Album foto kegiatan.
+- [Unduhan](https://smkmuhbligo.sch.id/unduhan): Brosur, kalender akademik, formulir, dan dokumen resmi.
+- [FAQ](https://smkmuhbligo.sch.id/faq): Pertanyaan umum seputar pendaftaran, akademik, dan fasilitas.
+
+## Optional
+
+- [Tautan Penting](https://smkmuhbligo.sch.id/tautan): Tautan eksternal resmi.
+- [Portal](https://smkmuhbligo.sch.id/portal): Akses cepat ke layanan internal sekolah.
+- [Sitemap](https://smkmuhbligo.sch.id/sitemap.xml): Daftar lengkap URL publik.
+- Email resmi: info@smkmuhbligo.sch.id

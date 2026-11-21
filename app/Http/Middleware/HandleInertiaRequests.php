@@ -129,8 +129,10 @@ class HandleInertiaRequests extends Middleware
         $html = SEOTools::generate();
         if (! str_contains($html, 'og:image')) {
             $image = url('/images/og-default.jpg');
-            $og->addImage($image, ['width' => 1200, 'height' => 630, 'alt' => config('app.name')]);
+            $alt = (string) config('app.name');
+            $og->addImage($image, ['secure_url' => $image, 'type' => 'image/jpeg', 'width' => 1200, 'height' => 630, 'alt' => $alt]);
             SEOTools::twitter()->setImage($image);
+            SEOTools::twitter()->addValue('image:alt', $alt);
             $html = SEOTools::generate();
         }
 

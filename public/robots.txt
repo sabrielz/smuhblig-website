@@ -6,5 +6,7 @@ Disallow: /logout
 Disallow: /lupa-password
 Disallow: /reset-password
 Disallow: /two-factor-challenge
+Disallow: /pencarian
+Disallow: /*/preview
 
 Sitemap: https://smkmuhbligo.sch.id/sitemap.xml

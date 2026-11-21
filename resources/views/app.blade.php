@@ -9,6 +9,9 @@
 
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
 
     {{-- SEO defaults --}}
     {!! SEO::generate() !!}

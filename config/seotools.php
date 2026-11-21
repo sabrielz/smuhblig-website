@@ -17,7 +17,9 @@ return [
             'separator' => ' - ',
             'keywords' => ['smk muhammadiyah bligo', 'smk bligo', 'smk pekalongan', 'smk muhammadiyah'],
             'canonical' => 'current', // Set to null or 'full' to use Url::full(), set to 'current' to use Url::current(), set false to total remove
-            'robots' => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', // Set to 'all', 'none' or any combination of index/noindex and follow/nofollow
+            'robots' => env('APP_ENV') === 'production'
+                ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+                : 'noindex, nofollow', // Set to 'all', 'none' or any combination of index/noindex and follow/nofollow
         ],
         /*
          * Webmaster tags are always added.
