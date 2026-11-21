@@ -1,4 +1,4 @@
-import { Bell, Menu, FileText, Mail, AlertCircle, Check, Inbox } from 'lucide-react';
+import { Bell, Menu, FileText, Mail, AlertCircle, Check, Inbox, Search } from 'lucide-react';
 import { Link, usePage, router } from '@inertiajs/react';
 import { SharedProps, NotifikasiAdmin } from '@/types';
 import { cn } from '@/lib/utils';
@@ -203,8 +203,22 @@ export default function AdminTopbar({ title, onMenuClick }: AdminTopbarProps) {
                     </h1>
                 </div>
 
-                {/* Right: bell + profile */}
-                <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+                {/* Right: quick search + bell + profile */}
+                <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+                    {/* Quick Search Shortcut Pill */}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+                        }}
+                        className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-xs text-neutral-500 hover:text-neutral-800 transition-all shadow-2xs"
+                        title="Buka Command Palette (Ctrl+K)"
+                    >
+                        <Search className="w-3.5 h-3.5 text-neutral-400" />
+                        <span>Cari modul / perintah...</span>
+                        <kbd className="px-1.5 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px] text-neutral-600 shadow-2xs">Ctrl K</kbd>
+                    </button>
+
                     {/* ── Notification Bell ── */}
                     <div className="relative">
                         <button

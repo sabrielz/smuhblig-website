@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 import React, { useState } from 'react';
 import AdminSidebar from '@/Components/Admin/AdminSidebar';
 import AdminTopbar from '@/Components/Admin/AdminTopbar';
+import AdminCommandPalette from '@/Components/Admin/AdminCommandPalette';
 import { GlobalToast } from '@/Components/UI/GlobalToast';
 
 interface AdminLayoutProps {
@@ -22,6 +23,7 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
             </a>
             <Head title={`${title} - CMS Admin SMK Muh Bligo`} />
             <GlobalToast />
+            <AdminCommandPalette />
 
             <AdminSidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 

@@ -52,19 +52,20 @@ export function Table<T = any>({
                         ) : data.length > 0 ? (
                             data.map((item, rowIndex) => (
                                 <motion.tr
-                                    initial={{ opacity: 0, y: 10 }}
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{
-                                        duration: 0.2,
-                                        delay: rowIndex * 0.05,
+                                        duration: 0.25,
+                                        delay: rowIndex * 0.03,
+                                        ease: 'easeOut',
                                     }}
                                     key={rowIndex}
-                                    className="border-b border-neutral-100 hover:bg-neutral-50 transition-colors duration-200 last:border-b-0"
+                                    className="border-b border-neutral-100 hover:bg-neutral-50/80 transition-colors duration-150 last:border-b-0 group"
                                 >
                                     {columns.map((col) => (
                                         <td
                                             key={col.key}
-                                            className="px-6 py-4 text-sm text-neutral-600"
+                                            className="px-6 py-4 text-sm text-neutral-700"
                                         >
                                             {col.render
                                                 ? col.render(item)
