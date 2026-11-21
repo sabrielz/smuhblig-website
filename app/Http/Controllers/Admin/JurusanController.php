@@ -146,8 +146,20 @@ class JurusanController extends Controller
             }
         });
 
-        // Clear cache
-        Cache::tags(['jurusan'])->flush();
+        // Clear cache dynamically respecting any cache driver (file, array, database, redis, memcached)
+        if (Cache::supportsTags()) {
+            Cache::tags(['jurusan'])->flush();
+        } else {
+            // Invalidate known public & beranda cache keys
+            Cache::forget('beranda:id');
+            Cache::forget('beranda:en');
+            Cache::forget('public.jurusan.index.id');
+            Cache::forget('public.jurusan.index.en');
+            Cache::forget("public.jurusan.show.{$jurusan->slug}.id");
+            Cache::forget("public.jurusan.show.{$jurusan->slug}.en");
+            Cache::forget("public.jurusan.others.{$jurusan->id}.id");
+            Cache::forget("public.jurusan.others.{$jurusan->id}.en");
+        }
 
         return redirect()->route('admin.jurusan.index')->with('success', 'Jurusan berhasil diperbarui');
     }

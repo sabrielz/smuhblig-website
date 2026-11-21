@@ -26,6 +26,14 @@ Route::get('/health', [HealthController::class, 'check'])
 
 Route::get('/', BerandaController::class)->name('beranda');
 
+// Fallback serve for public media files in environments without direct symlink support
+Route::get('/storage/{path}', function (string $path) {
+    $fullPath = storage_path('app/public/'.$path);
+    abort_unless(file_exists($fullPath), 404);
+
+    return response()->file($fullPath);
+})->where('path', '.*')->name('storage.local');
+
 // Jurusan (Program Keahlian)
 Route::get('/jurusan', [JurusanController::class, 'index'])->name('jurusan.index');
 Route::get('/jurusan/{jurusan:slug}', [JurusanController::class, 'show'])->name('jurusan.show');
