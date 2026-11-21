@@ -114,8 +114,27 @@ class HandleInertiaRequests extends Middleware
                 'info' => $request->session()->get('info'),
             ],
 
-            'seo' => fn () => SEOTools::generate(),
+            'seo' => fn () => $this->generateSeo(),
         ]);
+    }
+
+    /**
+     * Render tag SEO dengan fallback global: og:locale, gambar OG/Twitter default.
+     */
+    private function generateSeo(): string
+    {
+        $og = SEOTools::opengraph();
+        $og->addProperty('locale', app()->getLocale() === 'en' ? 'en_US' : 'id_ID');
+
+        $html = SEOTools::generate();
+        if (! str_contains($html, 'og:image')) {
+            $image = url('/images/og-default.jpg');
+            $og->addImage($image, ['width' => 1200, 'height' => 630, 'alt' => config('app.name')]);
+            SEOTools::twitter()->setImage($image);
+            $html = SEOTools::generate();
+        }
+
+        return $html;
     }
 
     /**

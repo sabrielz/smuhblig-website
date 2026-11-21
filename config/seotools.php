@@ -13,11 +13,11 @@ return [
         'defaults' => [
             'title' => 'SMK Muhammadiyah Bligo', // set false to total remove
             'titleBefore' => false, // Put defaults.title before page title, like 'It's Over 9000! - Dashboard'
-            'description' => 'Mencetak Generasi Unggul dan Berakhlak Mulia', // set false to total remove
+            'description' => 'SMK Muhammadiyah Bligo Pekalongan: sekolah kejuruan unggul dan berakhlak mulia. Kenali jurusan, prestasi, fasilitas, dan info SPMB terbaru.',
             'separator' => ' - ',
             'keywords' => ['smk muhammadiyah bligo', 'smk bligo', 'smk pekalongan', 'smk muhammadiyah'],
             'canonical' => 'current', // Set to null or 'full' to use Url::full(), set to 'current' to use Url::current(), set false to total remove
-            'robots' => 'all', // Set to 'all', 'none' or any combination of index/noindex and follow/nofollow
+            'robots' => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', // Set to 'all', 'none' or any combination of index/noindex and follow/nofollow
         ],
         /*
          * Webmaster tags are always added.

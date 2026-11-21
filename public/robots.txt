@@ -2,4 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /login
+Disallow: /logout
+Disallow: /lupa-password
+Disallow: /reset-password
+Disallow: /two-factor-challenge
+
 Sitemap: https://smkmuhbligo.sch.id/sitemap.xml
