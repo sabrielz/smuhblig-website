@@ -28,8 +28,15 @@ Route::get('/', BerandaController::class)->name('beranda');
 
 // Fallback serve for public media files in environments without direct symlink support
 Route::get('/storage/{path}', function (string $path) {
-    $fullPath = storage_path('app/public/'.$path);
-    abort_unless(file_exists($fullPath), 404);
+    $root = realpath(storage_path('app/public'));
+    $fullPath = realpath(storage_path('app/public/'.$path));
+
+    // Tolak path traversal: file wajib berada di dalam storage/app/public.
+    abort_unless(
+        $root !== false && $fullPath !== false && is_file($fullPath)
+            && str_starts_with($fullPath, $root.DIRECTORY_SEPARATOR),
+        404
+    );
 
     return response()->file($fullPath);
 })->where('path', '.*')->name('storage.local');
