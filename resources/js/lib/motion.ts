@@ -1,11 +1,8 @@
-import type { Variants, TargetAndTransition, Easing } from 'framer-motion';
+import type { Variants, TargetAndTransition, Easing, Transition } from 'framer-motion';
 
 /**
  * Standard Framer Motion variants for the entire project.
  * All reveal animations use: whileInView + viewport={{ once: true }}
- *
- * Usage:
- * <motion.div variants={fadeInUp} initial="hidden" whileInView="visible" viewport={{ once: true }}>
  */
 
 export const fadeInUp: Variants = {
@@ -64,22 +61,46 @@ export const slideFromRight: Variants = {
 
 /**
  * For hero headline staggered entrance.
- * Apply to each child with increasing delay.
  */
 export const heroStagger: Variants = {
     hidden: {},
     visible: {
         transition: {
-            staggerChildren: 0.2,
-            delayChildren: 0.2,
+            staggerChildren: 0.18,
+            delayChildren: 0.15,
         },
     },
 };
 
 /**
- * Card hover animation — use with whileHover.
+ * Standard card hover animation (legacy fallback).
  */
 export const cardHover: TargetAndTransition = {
     y: -6,
     transition: { duration: 0.25, ease: 'easeOut' as Easing },
+};
+
+/**
+ * Spring-based organic tactile hover physics (Global-Class standard).
+ */
+export const springHover: TargetAndTransition = {
+    y: -6,
+    scale: 1.012,
+    transition: {
+        type: 'spring',
+        stiffness: 300,
+        damping: 20,
+    },
+};
+
+/**
+ * Spring button press effect for tactile feedback.
+ */
+export const springTap: TargetAndTransition = {
+    scale: 0.98,
+    transition: {
+        type: 'spring',
+        stiffness: 500,
+        damping: 15,
+    },
 };

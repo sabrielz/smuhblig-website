@@ -111,6 +111,12 @@ html {
     -moz-osx-font-smoothing: grayscale;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
 body {
     font-family: var(--font-sans);
     color: var(--color-neutral-900);
@@ -215,4 +221,10 @@ body {
 ::selection {
     background-color: var(--color-primary-200);
     color: var(--color-primary-900);
+}
+
+/* Render-skip untuk section di bawah layar (INP/initial paint) */
+.cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 500px;
 }
