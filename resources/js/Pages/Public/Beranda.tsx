@@ -16,18 +16,18 @@ import type { SharedProps } from '@/types';
 
 function SectionDivider() {
     return (
-        <div className="relative flex items-center justify-center py-0">
-            <div className="absolute inset-x-0 top-1/2 border-t border-gold-500/20" />
-            <div className="relative z-10 bg-inherit px-3">
+        <div className="relative flex items-center justify-center py-0 overflow-hidden" aria-hidden="true">
+            <div className="absolute inset-x-0 top-1/2 border-t border-gold-500/25" />
+            <div className="relative z-10 bg-white px-4 py-1 rounded-full shadow-2xs border border-gold-500/15">
                 <svg
-                    width="16"
-                    height="16"
+                    width="14"
+                    height="14"
                     viewBox="0 0 16 16"
                     fill="none"
-                    className="text-gold-500/40"
+                    className="text-gold-500"
                 >
-                    <path
-                        d="M8 0L9.5 5.5H16L10.8 8.9L12.7 14.5L8 11.1L3.3 14.5L5.2 8.9L0 5.5H6.5L8 0Z"
+                    <polygon
+                        points="8,1 10,6 15,8 10,10 8,15 6,10 1,8 6,6"
                         fill="currentColor"
                     />
                 </svg>
@@ -75,16 +75,16 @@ export default function Beranda({
 
             <AnnouncementBanner announcement={pengumumanUrgent} />
 
-            {/* SECTION 1 — HERO */}
+            {/* SECTION 1 — HERO MASTERPIECE */}
             <HeroSection kontenHero={kontenHero} spmbUrl={pengaturan?.spmb_url} />
 
-            {/* SECTION 2 — STATISTIK */}
+            {/* SECTION 2 — STATISTIK INDIKATOR */}
             <StatistikSection statistik={statistik} />
 
-            {/* SECTION 3 — JURUSAN */}
+            {/* SECTION 3 — 5 JURUSAN UNGGULAN */}
             <JurusanSection jurusan={jurusan} kontenJurusan={kontenJurusan} />
 
-            {/* SECTION PRESTASI TERBARU */}
+            {/* SECTION 4 — PRESTASI SISWA */}
             {prestasiTerbaru.length > 0 && (
                 <>
                     <SectionDivider />
@@ -94,10 +94,10 @@ export default function Beranda({
 
             <SectionDivider />
 
-            {/* SECTION 4 — BERITA TERBARU */}
+            {/* SECTION 5 — BERITA & INFORMASI TERBARU */}
             <BeritaSection beritaTerbaru={beritaTerbaru} kontenBerita={kontenBerita} />
 
-            {/* SECTION — TESTIMONI */}
+            {/* SECTION 6 — TESTIMONI ALUMNI & DUDI */}
             {testimoni.length > 0 && (
                 <>
                     <SectionDivider />
@@ -105,16 +105,17 @@ export default function Beranda({
                 </>
             )}
 
-            {/* SECTION — MITRA INDUSTRI */}
+            {/* SECTION 7 — MITRA INDUSTRI STRIP */}
             {mitraIndustri.length > 0 && (
-                <>
-                    <SectionDivider />
+                <div className="cv-auto">
                     <MitraSection mitraIndustri={mitraIndustri} />
-                </>
+                </div>
             )}
 
-            {/* SECTION 5 — CTA AKHIR */}
-            <CtaSection kontenCtaAkhir={kontenCtaAkhir} spmbUrl={pengaturan?.spmb_url} />
+            {/* SECTION 8 — CALL TO ACTION AKHIR */}
+            <div className="cv-auto">
+                <CtaSection kontenCtaAkhir={kontenCtaAkhir} spmbUrl={pengaturan?.spmb_url} />
+            </div>
         </PublicLayout>
     );
 }

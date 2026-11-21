@@ -195,7 +195,7 @@ class BerandaController extends Controller
 
         $siteName = $data['pengaturan']['site_name'];
         $tagline = $data['pengaturan']['tagline'];
-        SEOMeta::setTitle('Beranda | '.$siteName);
+        SEOMeta::setTitle('SMK Unggul & Islami di Pekalongan');
         SEOMeta::setDescription($tagline);
         OpenGraph::setUrl(request()->url());
         OpenGraph::addProperty('type', 'website');

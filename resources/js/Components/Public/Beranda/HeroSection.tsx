@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
-import { Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ArrowRight } from 'lucide-react';
-import { heroStagger, fadeInUp, fadeIn } from '@/lib/motion';
+import { ArrowRight, Sparkles, GraduationCap, ShieldCheck, Award, Users, ChevronDown } from 'lucide-react';
+import { heroStagger, fadeInUp } from '@/lib/motion';
+import { MagneticButton } from '@/Components/UI/MagneticButton';
+import { TiltCard } from '@/Components/UI/TiltCard';
 
 function HeroMeshPattern({ className }: { className?: string }) {
     return (
@@ -63,154 +65,230 @@ export function HeroSection({ kontenHero, spmbUrl }: HeroSectionProps) {
     const { t } = useTranslation();
     const heroRef = useRef<HTMLDivElement>(null);
     const { scrollY } = useScroll();
-    const heroImageY = useTransform(scrollY, [0, 600], [0, -120]);
+    const heroImageY = useTransform(scrollY, [0, 600], [0, -100]);
 
     return (
         <section
             ref={heroRef}
             id="beranda-hero"
-            className="relative min-h-screen flex items-center overflow-hidden"
+            className="relative min-h-[92vh] lg:min-h-screen flex items-center overflow-hidden pt-20 pb-16 lg:py-28"
             aria-label="Hero section"
         >
-            {/* Background Image with Parallax */}
+            {/* Background Image with Parallax & Depth */}
             <motion.div
-                className="absolute inset-0 z-0"
+                className="absolute inset-0 z-0 pointer-events-none"
                 style={{ y: heroImageY }}
             >
+                <Head>
+                    <link rel="preload" as="image" href="/smuhblig/smk.jpg" fetchPriority="high" />
+                </Head>
                 <img
                     src="/smuhblig/smk.jpg"
-                    alt="SMK Muhammadiyah Bligo"
-                    className="w-full h-full object-cover scale-110"
+                    alt="Kampus SMK Muhammadiyah Bligo"
+                    className="w-full h-full object-cover scale-105 filter brightness-[0.75] contrast-[1.08]"
+                    width={1440}
+                    height={682}
                     loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                 />
             </motion.div>
 
-            {/* Gradient Overlay */}
+            {/* Premium Rich Dual Gradients */}
             <div
-                className="absolute inset-0 z-10"
+                className="absolute inset-0 z-10 pointer-events-none"
                 style={{
                     background:
-                        'linear-gradient(to right, rgba(0,31,77,0.92) 0%, rgba(0,63,135,0.72) 55%, transparent 100%)',
+                        'linear-gradient(105deg, rgba(0, 31, 77, 0.94) 0%, rgba(0, 45, 107, 0.88) 45%, rgba(0, 63, 135, 0.70) 80%, rgba(0, 31, 77, 0.85) 100%)',
                 }}
             />
+            <div className="absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--color-gold-500)_0%,_transparent_55%)] opacity-20 pointer-events-none" />
 
-            {/* Dynamic Mesh Overlays - Full Size */}
+            {/* Modern Mesh Overlays */}
             <div className="absolute inset-0 z-10 pointer-events-none">
-                <HeroMeshPattern className="w-full h-full opacity-80 mix-blend-screen" />
+                <HeroMeshPattern className="w-full h-full opacity-60 mix-blend-screen" />
             </div>
 
-            {/* Hero Content */}
-            <div className="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-16">
-                <motion.div
-                    variants={heroStagger}
-                    initial="hidden"
-                    animate="visible"
-                    className="max-w-2xl"
-                >
-                    {/* Eyebrow */}
-                    <motion.div variants={fadeInUp} className="mb-6">
-                        <span className="font-mono text-xs tracking-[0.3em] uppercase text-gold-500">
-                            {kontenHero?.eyebrow || '-'}
-                        </span>
-                    </motion.div>
-
-                    {/* Headline */}
-                    <motion.h1
-                        variants={fadeInUp}
-                        className="font-serif font-bold text-white leading-tight mb-6"
-                        style={{
-                            fontFamily: 'Playfair Display, Georgia, serif',
-                            fontSize: 'clamp(2.25rem, 5vw, 4.25rem)',
-                            lineHeight: '1.1',
-                            letterSpacing: '-0.02em',
-                        }}
-                        dangerouslySetInnerHTML={{
-                            __html: kontenHero?.headline || '',
-                        }}
-                    />
-
-                    {/* Subheadline */}
-                    <motion.p
-                        variants={fadeInUp}
-                        className="text-lg max-w-lg mb-10 leading-relaxed text-white/80"
-                        dangerouslySetInnerHTML={{
-                            __html: kontenHero?.subheadline || '',
-                        }}
-                    />
-
-                    {/* CTA Row */}
+            {/* Hero Main Grid Container */}
+            <div className="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    
+                    {/* Left Column: Headline, Copy & CTAs */}
                     <motion.div
-                        variants={fadeInUp}
-                        className="flex flex-col sm:flex-row items-center gap-4"
+                        variants={heroStagger}
+                        initial="hidden"
+                        animate="visible"
+                        className="lg:col-span-7 xl:col-span-8 max-w-3xl"
                     >
-                        {spmbUrl && (
-                            <a
-                                href={spmbUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                id="hero-cta-daftar"
-                                className="inline-flex flex-1 sm:flex-none justify-center w-full sm:w-auto items-center gap-2 font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 px-8 py-4 text-lg rounded-xl text-white hover:opacity-90 focus:ring-gold-500/50 shadow-lg hover:shadow-xl min-h-11 bg-gradient-to-br from-gold-500 to-gold-600"
-                            >
-                                {kontenHero?.cta_primer_label || '-'}
-                                <ArrowRight
-                                    className="w-5 h-5"
-                                    strokeWidth={1.5}
-                                />
-                            </a>
-                        )}
+                        {/* Premium Eyebrow Badge */}
+                        <motion.div variants={fadeInUp} className="mb-6 flex flex-wrap items-center gap-3">
+                            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-gold-300 font-sans text-xs font-semibold tracking-wider uppercase shadow-xs">
+                                <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                                {kontenHero?.eyebrow || 'Pusat Keunggulan Vokasi Islami'}
+                            </span>
+                            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/70">
+                                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                                Terakreditasi Unggul & Siap Kerja
+                            </span>
+                        </motion.div>
 
-                        <Link
-                            href="/jurusan"
-                            id="hero-cta-jurusan"
-                            className="inline-flex flex-1 sm:flex-none justify-center w-full sm:w-auto items-center gap-2 font-semibold transition-all duration-200 px-8 py-4 text-lg rounded-xl text-white border-2 border-white/60 hover:bg-white/10 hover:border-white focus:outline-none focus:ring-2 focus:ring-white/50 min-h-11"
-                        >
-                            {kontenHero?.cta_sekunder_label || '-'}
-                        </Link>
-                    </motion.div>
-
-                    {/* Gold Divider Line */}
-                    <motion.div
-                        variants={fadeIn}
-                        className="mt-12 flex items-center gap-4"
-                    >
-                        <div className="h-px w-12 bg-gold-500/60" />
-                        <span
-                            className="text-xs text-white/40 tracking-widest uppercase"
+                        {/* Grand Hero Headline */}
+                        <motion.h1
+                            variants={fadeInUp}
+                            className="font-serif font-extrabold text-white leading-[1.12] mb-6 tracking-tight text-3xl sm:text-5xl lg:text-6xl"
+                            style={{
+                                fontFamily: 'Playfair Display, Georgia, serif',
+                            }}
                             dangerouslySetInnerHTML={{
-                                __html: kontenHero?.footnote || '',
+                                __html: kontenHero?.headline || 'Mencetak Generasi <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-200">Kompeten & Berkarakter</span> Mulia',
                             }}
                         />
+
+                        {/* Subheadline with optimal typographic contrast */}
+                        <motion.p
+                            variants={fadeInUp}
+                            className="text-base sm:text-lg text-white/85 mb-8 leading-relaxed max-w-2xl font-normal"
+                            dangerouslySetInnerHTML={{
+                                __html:
+                                    kontenHero?.subheadline ||
+                                    'Pilihan utama pendidikan kejuruan berwawasan global dengan kurikulum terpadu industri, sarana modern, dan pembinaan akhlak karimah di Pekalongan.',
+                            }}
+                        />
+
+                        {/* Interactive Action CTAs with Magnetic Kinetics */}
+                        <motion.div
+                            variants={fadeInUp}
+                            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
+                        >
+                            {spmbUrl ? (
+                                <MagneticButton strength={0.2}>
+                                    <a
+                                        href={spmbUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        id="hero-cta-daftar"
+                                        className="group inline-flex justify-center items-center gap-3 px-8 py-4 rounded-xl font-bold text-sm sm:text-base text-neutral-950 bg-gradient-to-r from-gold-400 via-gold-500 to-amber-500 hover:from-gold-300 hover:to-gold-400 shadow-lg hover:shadow-gold-500/25 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0"
+                                    >
+                                        <span>{kontenHero?.cta_primer_label || 'Daftar SPMB Online'}</span>
+                                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                                    </a>
+                                </MagneticButton>
+                            ) : (
+                                <MagneticButton strength={0.2}>
+                                    <Link
+                                        href="/kontak"
+                                        className="group inline-flex justify-center items-center gap-3 px-8 py-4 rounded-xl font-bold text-sm sm:text-base text-neutral-950 bg-gradient-to-r from-gold-400 via-gold-500 to-amber-500 hover:from-gold-300 hover:to-gold-400 shadow-lg hover:shadow-gold-500/25 transition-all duration-300 transform hover:-translate-y-0.5"
+                                    >
+                                        <span>Pendaftaran Siswa Baru</span>
+                                        <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                                    </Link>
+                                </MagneticButton>
+                            )}
+
+                            <MagneticButton strength={0.15}>
+                                <Link
+                                    href="/jurusan"
+                                    className="inline-flex justify-center items-center gap-2 px-7 py-4 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all duration-200"
+                                >
+                                    <GraduationCap className="w-5 h-5 text-gold-300" />
+                                    <span>{kontenHero?.cta_sekunder_label || 'Jelajahi Jurusan'}</span>
+                                </Link>
+                            </MagneticButton>
+                        </motion.div>
+
+                        {/* Trust markers indicator */}
+                        <motion.div
+                            variants={fadeInUp}
+                            className="mt-10 pt-6 border-t border-white/15 flex flex-wrap items-center gap-6 text-xs text-white/70"
+                        >
+                            <div className="flex items-center gap-2">
+                                <Award className="w-4 h-4 text-gold-400" />
+                                <span>5 Konsentrasi Keahlian Unggulan</span>
+                            </div>
+                            <div className="w-1 h-1 rounded-full bg-white/30 hidden sm:block" />
+                            <div className="flex items-center gap-2">
+                                <Users className="w-4 h-4 text-primary-300" />
+                                <span>Kemitraan Luas dengan DUDI Nasional</span>
+                            </div>
+                        </motion.div>
                     </motion.div>
-                </motion.div>
+
+                    {/* Right Column: Visual Highlight Card / 3D Tilt Glassmorphism Panel */}
+                    <motion.div
+                        variants={fadeInUp}
+                        initial="hidden"
+                        animate="visible"
+                        className="lg:col-span-5 xl:col-span-4"
+                    >
+                        <TiltCard maxTilt={6}>
+                            <div className="relative rounded-3xl bg-gradient-to-b from-white/15 to-white/5 border border-white/20 backdrop-blur-xl p-6 sm:p-7 shadow-2xl overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-gold-500/20 rounded-full blur-2xl -z-0" />
+
+                                <div className="relative z-10 space-y-5">
+                                    <div className="flex items-center justify-between pb-4 border-b border-white/15">
+                                        <div>
+                                            <p className="text-xs uppercase tracking-wider text-gold-300 font-bold">Penerimaan Siswa Baru</p>
+                                            <h2 className="text-lg font-bold text-white mt-0.5">Tahun Ajaran 2026/2027</h2>
+                                        </div>
+                                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 animate-pulse">
+                                            Gelombang Buka
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-3.5 text-xs text-white/80">
+                                        <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                                            <div className="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-300 flex items-center justify-center shrink-0">
+                                                1
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold text-white">Akreditasi Sekolah A</p>
+                                                <p className="text-[11px] text-white/60 mt-0.5">Standar mutu pendidikan vokasi teruji dan tersertifikasi.</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                                            <div className="w-7 h-7 rounded-lg bg-primary-400/20 text-primary-200 flex items-center justify-center shrink-0">
+                                                2
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold text-white">Teaching Factory & BKK Aktif</p>
+                                                <p className="text-[11px] text-white/60 mt-0.5">Penyaluran magang & kerja langsung ke puluhan mitra industri.</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                                            <div className="w-7 h-7 rounded-lg bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0">
+                                                3
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold text-white">Beasiswa Prestasi & Tahfidz</p>
+                                                <p className="text-[11px] text-white/60 mt-0.5">Dukungan penuh untuk siswa berprestasi akademik & non-akademik.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2">
+                                        <Link
+                                            href="/tentang"
+                                            className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+                                        >
+                                            Pelajari Profil Sekolah Lebih Lanjut
+                                            <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        </TiltCard>
+                    </motion.div>
+
+                </div>
             </div>
 
             {/* Scroll Indicator */}
-            <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4, duration: 0.6 }}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2"
-                aria-hidden="true"
-            >
-                <span className="text-white/40 text-xs tracking-widest uppercase font-mono">
-                    {t('beranda.scroll')}
-                </span>
-                <motion.div
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{
-                        repeat: Infinity,
-                        duration: 1.5,
-                        ease: 'easeInOut',
-                    }}
-                >
-                    <ChevronDown
-                        className="w-6 h-6 text-white/50"
-                        strokeWidth={1.5}
-                    />
-                </motion.div>
-            </motion.div>
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden md:flex flex-col items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity">
+                <span className="text-[10px] uppercase tracking-widest text-white/60 font-medium">Gulir ke bawah</span>
+                <ChevronDown className="w-4 h-4 text-gold-400 animate-bounce" />
+            </div>
         </section>
     );
 }
-
-export default HeroSection;
