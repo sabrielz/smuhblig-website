@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\KontakController;
 use App\Http\Controllers\Public\PesanKontakController as PublicPesanKontakController;
 use App\Http\Controllers\Public\TautanController;
 use App\Http\Controllers\Public\TentangController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -95,7 +96,6 @@ use App\Http\Controllers\Public\AgendaPublikController;
 use App\Http\Middleware\EnsureAiEnabled;
 use App\Http\Middleware\EnsureHasCmsRole;
 use App\Models\Pengaturan;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 
 Route::get('/agenda', [AgendaPublikController::class, 'index'])->name('agenda.index');
@@ -262,7 +262,7 @@ Route::middleware(['auth', EnsureHasCmsRole::class, 'ensure.2fa'])
 
         // Tautan CRUD — admin only (pengaturan link penting)
         Route::middleware(['role:admin'])->group(function () {
-            Route::resource('tautan', App\Http\Controllers\Admin\TautanController::class);
+            Route::resource('tautan', App\Http\Controllers\Admin\TautanController::class)->except(['show']);
         });
 
         // Pengaturan — admin only (konfigurasi sensitif: SMTP, API keys, dll)
@@ -292,10 +292,10 @@ Route::middleware(['auth', EnsureHasCmsRole::class, 'ensure.2fa'])
 
             // Struktur Organisasi — admin only
             Route::post('/struktur-organisasi/reorder', [StrukturOrganisasiController::class, 'reorder'])->name('struktur-organisasi.reorder');
-            Route::resource('struktur-organisasi', StrukturOrganisasiController::class)->except(['show']);
+            Route::resource('struktur-organisasi', StrukturOrganisasiController::class)->except(['show', 'create', 'edit']);
 
             // Pengguna CRUD — hanya admin
-            Route::resource('pengguna', PenggunaController::class);
+            Route::resource('pengguna', PenggunaController::class)->except(['show']);
 
             // Log Aktivitas Audit Trail — hanya admin
             Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('aktivitas.index');

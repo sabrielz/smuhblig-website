@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Bell, Calendar, ChevronRight, Info, AlertTriangle, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { Pagination } from '@/Components/UI/Pagination';
-import { formatDate } from '@/lib/utils';
+import { formatDate , visitPage } from '@/lib/utils';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 
 interface PengumumanItem {
@@ -241,7 +241,7 @@ export default function PengumumanIndex({ pengumuman, filters }: IndexProps) {
 
                             {pengumuman.last_page > 1 && (
                                 <div className="pt-8 flex justify-center">
-                                    <Pagination links={pengumuman.links || []} />
+                                    <Pagination currentPage={pengumuman.current_page} totalPages={pengumuman.last_page} onPageChange={visitPage} />
                                 </div>
                             )}
                         </div>

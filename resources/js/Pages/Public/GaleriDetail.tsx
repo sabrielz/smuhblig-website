@@ -175,10 +175,10 @@ export default function GaleriDetail({ album, jsonLd }: DetailProps) {
             {/* Lightbox Component */}
             {lightboxOpen && (
                 <Lightbox
-                    photos={album.photos}
+                    isOpen photos={album.photos}
                     currentIndex={currentIndex}
                     onClose={() => setLightboxOpen(false)}
-                    onNavigate={(newIdx) => setCurrentIndex(newIdx)}
+                    onIndexChange={(newIdx: number) => setCurrentIndex(newIdx)}
                 />
             )}
         </PublicLayout>

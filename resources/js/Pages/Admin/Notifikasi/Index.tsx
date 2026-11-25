@@ -1,7 +1,7 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AlertCircle, Bell, Check, FileText, Inbox, Mail, Trash2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, pageMeta } from '@/lib/utils';
 import { NotifikasiAdmin, PaginatedData, SharedProps } from '@/types';
 import toast from 'react-hot-toast';
 
@@ -212,7 +212,7 @@ export default function NotifikasiIndex({ notifikasi, activeFilter, belumDibacaC
             </div>
 
             {/* Pagination */}
-            {notifikasi.meta.last_page > 1 && (
+            {pageMeta(notifikasi).last_page > 1 && (
                 <div className="flex items-center justify-center gap-2 mt-6">
                     {notifikasi.links.prev && (
                         <Link
@@ -223,7 +223,7 @@ export default function NotifikasiIndex({ notifikasi, activeFilter, belumDibacaC
                         </Link>
                     )}
                     <span className="text-sm text-neutral-500">
-                        Halaman {notifikasi.meta.current_page} dari {notifikasi.meta.last_page}
+                        Halaman {pageMeta(notifikasi).current_page} dari {pageMeta(notifikasi).last_page}
                     </span>
                     {notifikasi.links.next && (
                         <Link

@@ -60,11 +60,6 @@ export function JurusanCard({ jurusan, className }: JurusanCardProps) {
         <div style={{ perspective: 1000 }} className="h-full">
             <motion.div
                 ref={cardRef}
-                style={{
-                    rotateX,
-                    rotateY,
-                    transformStyle: 'preserve-3d',
-                }}
                 onMouseMove={handleMouseMove}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={handleMouseLeave}

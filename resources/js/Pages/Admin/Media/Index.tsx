@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -221,11 +222,11 @@ export default function MediaIndex({ media, filters }: MediaIndexProps) {
                                     })}
                                 </div>
 
-                                {media.meta.last_page > 1 && (
+                                {pageMeta(media).last_page > 1 && (
                                     <div className="mt-6 border-t pt-4 flex justify-center">
                                         <Pagination
-                                            currentPage={media.meta.current_page}
-                                            totalPages={media.meta.last_page}
+                                            currentPage={pageMeta(media).current_page}
+                                            totalPages={pageMeta(media).last_page}
                                             onPageChange={(page) => {
                                                 router.get(
                                                     '/admin/media',

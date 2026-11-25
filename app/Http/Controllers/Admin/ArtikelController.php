@@ -121,7 +121,9 @@ class ArtikelController extends Controller
                 'user_id' => Auth::id(),
                 'category_id' => $validated['category_id'],
                 'status' => $validated['status'],
-                'published_at' => $validated['published_at'],
+                'published_at' => $validated['status'] === ArticleStatus::Published->value
+                    ? ($validated['published_at'] ?? now())
+                    : $validated['published_at'],
                 'meta_title' => $validated['meta_title'],
                 'meta_description' => $validated['meta_description'],
             ]);
@@ -253,7 +255,9 @@ class ArtikelController extends Controller
             $artikel->update([
                 'category_id' => $validated['category_id'],
                 'status' => $validated['status'],
-                'published_at' => $validated['published_at'],
+                'published_at' => $validated['status'] === ArticleStatus::Published->value
+                    ? ($validated['published_at'] ?? $artikel->published_at ?? now())
+                    : $validated['published_at'],
                 'meta_title' => $validated['meta_title'],
                 'meta_description' => $validated['meta_description'],
             ]);

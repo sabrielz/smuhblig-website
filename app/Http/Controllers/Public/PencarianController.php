@@ -99,7 +99,7 @@ class PencarianController extends Controller
                         ->orWhere('pengumuman_translations.konten', $operator, "%{$q}%");
                 })
                 ->select('pengumuman.*', 'pengumuman_translations.judul', 'pengumuman_translations.konten')
-                ->orderByDesc('created_at')
+                ->orderByDesc('pengumuman.created_at')
                 ->get();
 
             $hasil['pengumuman'] = $pengumumanQuery->map(function ($p) use ($q) {
@@ -412,7 +412,7 @@ class PencarianController extends Controller
                     ->orWhere('pengumuman_translations.konten', $operator, "%{$q}%");
             })
             ->select('pengumuman.id', 'pengumuman.slug', 'pengumuman_translations.judul')
-            ->orderByDesc('created_at')
+            ->orderByDesc('pengumuman.created_at')
             ->limit(3)
             ->get()
             ->map(function ($p) use ($q) {

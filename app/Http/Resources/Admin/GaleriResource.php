@@ -25,7 +25,7 @@ class GaleriResource extends JsonResource
             'is_active' => $this->is_active,
             'is_featured' => $this->is_featured,
             'foto_count' => $this->media->count(),
-            'thumbnail' => $this->getFirstMediaUrl('photos', 'preview') ?: $this->getFirstMediaUrl('photos'),
+            'thumbnail' => $this->getFirstMediaUrl('photos', 'thumb') ?: $this->getFirstMediaUrl('photos'),
         ];
     }
 }

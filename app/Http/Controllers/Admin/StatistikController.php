@@ -36,6 +36,10 @@ class StatistikController extends Controller
         Cache::forget('beranda:id');
         Cache::forget('beranda:en');
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Statistik berhasil diperbarui.']);
+        }
+
         return back()->with('success', 'Statistik berhasil diperbarui.');
     }
 

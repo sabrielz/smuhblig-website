@@ -85,7 +85,7 @@ class GaleriController extends Controller
             return [
                 'id' => $media->id,
                 'url' => $media->getUrl(),
-                'preview_url' => $media->getUrl('preview') ?: $media->getUrl(),
+                'preview_url' => $media->getUrl('thumb') ?: $media->getUrl(),
                 'name' => $media->name,
                 'size' => $media->human_readable_size,
                 'sort_order' => $media->order_column,

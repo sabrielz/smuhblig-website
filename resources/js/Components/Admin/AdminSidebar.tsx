@@ -111,14 +111,22 @@ export default function AdminSidebar({ isOpen, setIsOpen }: SidebarProps) {
                         { label: "Prestasi", href: "/admin/prestasi", icon: Trophy, badge: null },
                     ]
                     : []),
-                { label: "Struktur Organisasi", href: "/admin/struktur-organisasi", icon: Network, badge: null },
-                { label: "Statistik Beranda", href: "/admin/statistik", icon: BarChart3, badge: null },
-                { label: "Unduhan Dokumen", href: "/admin/unduhan", icon: FileDown, badge: null },
-                { label: "FAQ (Tanya Jawab)", href: "/admin/faq", icon: HelpCircle, badge: null },
-                { label: "Testimoni", href: "/admin/testimoni", icon: Quote, badge: null },
-                { label: "Mitra Industri", href: "/admin/mitra", icon: Handshake, badge: null },
+                ...(user?.is_admin
+                    ? [
+                        { label: "Struktur Organisasi", href: "/admin/struktur-organisasi", icon: Network, badge: null },
+                        { label: "Statistik Beranda", href: "/admin/statistik", icon: BarChart3, badge: null },
+                    ]
+                    : []),
+                ...(user?.is_admin || user?.roles?.includes('editor')
+                    ? [
+                        { label: "Unduhan Dokumen", href: "/admin/unduhan", icon: FileDown, badge: null },
+                        { label: "FAQ (Tanya Jawab)", href: "/admin/faq", icon: HelpCircle, badge: null },
+                        { label: "Testimoni", href: "/admin/testimoni", icon: Quote, badge: null },
+                        { label: "Mitra Industri", href: "/admin/mitra", icon: Handshake, badge: null },
+                    ]
+                    : []),
                 ...(user?.can?.kelola_agenda ? [{ label: "Agenda", href: "/admin/agenda", icon: CalendarDays, badge: null }] : []),
-                { label: "Tautan", href: "/admin/tautan", icon: LinkIcon, badge: null },
+                ...(user?.is_admin ? [{ label: "Tautan", href: "/admin/tautan", icon: LinkIcon, badge: null }] : []),
             ],
         },
         {

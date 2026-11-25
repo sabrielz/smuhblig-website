@@ -194,12 +194,7 @@ export default function FaqIndex({ faqs, faqJsonLd }: Props) {
                                             items={items.map((f) => ({
                                                 id: f.id.toString(),
                                                 title: f.pertanyaan,
-                                                content: (
-                                                    <div
-                                                        className="prose prose-sm text-neutral-600 leading-relaxed font-normal pt-2"
-                                                        dangerouslySetInnerHTML={{ __html: f.jawaban }}
-                                                    />
-                                                ),
+                                                content: f.jawaban,
                                             }))}
                                         />
                                     </div>

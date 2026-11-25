@@ -172,7 +172,7 @@ export default function Agenda({ agendasGrouped, filterOptions, activeFilter }: 
 
                                     <div className="grid grid-cols-1 gap-4">
                                         {items.map((agenda) => {
-                                            const trans = agenda.translations?.[i18n.language] || agenda.translations?.id;
+                                            const trans = (agenda.translations as Record<string, ContentItem["translations"]["id"]>)?.[i18n.language] || agenda.translations?.id;
                                             const startDate = parseISO(agenda.tanggal_mulai);
                                             const dayNumber = format(startDate, 'dd');
                                             const dayName = format(startDate, 'EEEE', { locale: currentLocale });

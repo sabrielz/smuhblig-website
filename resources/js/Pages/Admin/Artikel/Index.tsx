@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -291,11 +292,11 @@ export default function Index({ articles, categories, filters }: Props) {
                 </div>
             </div>
 
-            {articles.meta && articles.meta.last_page > 1 && (
+            {pageMeta(articles).last_page > 1 && (
                 <div className="mt-6 flex justify-center">
                     <Pagination
-                        currentPage={articles.meta.current_page}
-                        totalPages={articles.meta.last_page}
+                        currentPage={pageMeta(articles).current_page}
+                        totalPages={pageMeta(articles).last_page}
                         onPageChange={(page) => {
                             router.get(
                                 route('admin.artikel.index'),

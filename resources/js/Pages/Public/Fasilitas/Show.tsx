@@ -188,10 +188,10 @@ export default function FasilitasShow({ fasilitas }: Props) {
             {/* Lightbox Component */}
             {lightboxOpen && (
                 <Lightbox
-                    photos={photoUrls}
+                    isOpen photos={photoUrls}
                     currentIndex={currentPhotoIndex}
                     onClose={() => setLightboxOpen(false)}
-                    onNavigate={(newIdx) => setCurrentPhotoIndex(newIdx)}
+                    onIndexChange={(newIdx: number) => setCurrentPhotoIndex(newIdx)}
                 />
             )}
         </PublicLayout>

@@ -20,6 +20,8 @@ class StatistikResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'key' => $this->key,
+            'icon_name' => $this->icon_name,
             'nilai' => $this->nilai,
             'label' => $this->label,
             'label_en' => $this->label_en,

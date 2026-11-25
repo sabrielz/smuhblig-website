@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -245,11 +246,11 @@ export default function Index({ testimoni, filters }: Props) {
                 </div>
 
                 {/* Pagination */}
-                {testimoni.meta.last_page > 1 && (
+                {pageMeta(testimoni).last_page > 1 && (
                     <div className="flex justify-center pt-2">
                         <Pagination
-                            currentPage={testimoni.meta.current_page}
-                            totalPages={testimoni.meta.last_page}
+                            currentPage={pageMeta(testimoni).current_page}
+                            totalPages={pageMeta(testimoni).last_page}
                             onPageChange={(page) => {
                                 router.get(
                                     route('admin.testimoni.index'),

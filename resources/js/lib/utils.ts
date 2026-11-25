@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -59,4 +60,25 @@ export function getInitials(name: string): string {
         .join('')
         .toUpperCase()
         .slice(0, 2);
+}
+
+export interface PageMeta {
+    current_page: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    per_page: number;
+}
+
+/** Ambil metadata paginasi dari bentuk Resource collection (meta) maupun paginator datar. */
+export function pageMeta(p: unknown): PageMeta {
+    const o = p as { meta?: PageMeta } & Partial<PageMeta>;
+    return (o.meta ?? o) as PageMeta;
+}
+
+/** Pindah ke halaman paginasi tertentu sambil mempertahankan query string aktif. */
+export function visitPage(page: number): void {
+    const query = Object.fromEntries(new URLSearchParams(window.location.search));
+    router.get(window.location.pathname, { ...query, page }, { preserveState: true });
 }

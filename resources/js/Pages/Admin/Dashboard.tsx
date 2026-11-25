@@ -294,7 +294,7 @@ export default function Dashboard({
 
                             {role === 'admin' && (
                                 <Link
-                                    href="/admin/pengumuman/create"
+                                    href="/admin/pengumuman/buat"
                                     className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-sm font-semibold text-xs sm:text-sm transition-all duration-200"
                                 >
                                     <Bell className="w-4 h-4" />
@@ -490,7 +490,7 @@ export default function Dashboard({
                                 </div>
                                 <div className="mt-4 pt-3 border-t border-neutral-100">
                                     <Link
-                                        href="/admin/pesan-kontak"
+                                        href="/admin/pesan"
                                         className="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
                                     >
                                         Buka Kotak Masuk

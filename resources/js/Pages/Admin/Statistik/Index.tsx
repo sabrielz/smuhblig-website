@@ -231,7 +231,10 @@ export default function StatistikIndex({ statistik: initialStatistik }: Props) {
                 })
             );
 
-            await Promise.all(promises);
+            const results = await Promise.all(promises);
+            if (results.some((res) => !res.ok)) {
+                throw new Error('Gagal menyimpan sebagian statistik.');
+            }
 
             router.reload({ only: ['statistik'] });
 

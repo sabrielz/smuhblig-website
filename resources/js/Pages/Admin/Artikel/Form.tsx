@@ -50,7 +50,7 @@ export default function Form({ article, categories }: Props) {
     const isEdit = !!article;
     const [activeTab, setActiveTab] = useState<'id' | 'en'>('id');
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, transform, post, processing, errors } = useForm({
         _method: isEdit ? 'put' : 'post',
         category_id: article?.category_id?.toString() ?? '',
         status: article?.status ?? 'draft',
@@ -154,7 +154,12 @@ export default function Form({ article, categories }: Props) {
     }, [article?.id]);
 
     const handleSubmit = (statusToSave?: string) => {
-        if (statusToSave) setData('status', statusToSave);
+        if (statusToSave) {
+            setData('status', statusToSave);
+            transform((d) => ({ ...d, status: statusToSave }));
+        } else {
+            transform((d) => d);
+        }
         const url = isEdit ? route('admin.artikel.update', { artikel: article!.id }) : route('admin.artikel.store');
         post(url, {
             preserveScroll: true,

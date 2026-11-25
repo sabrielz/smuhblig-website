@@ -1,3 +1,4 @@
+import { visitPage } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
@@ -190,7 +191,7 @@ export default function BeritaIndex({ articles, categories, filters }: IndexProp
                             {/* Pagination component */}
                             {articles.last_page > 1 && (
                                 <div className="pt-8 flex justify-center">
-                                    <Pagination links={articles.links || []} />
+                                    <Pagination currentPage={articles.current_page} totalPages={articles.last_page} onPageChange={visitPage} />
                                 </div>
                             )}
                         </div>

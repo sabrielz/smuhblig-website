@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -244,11 +245,11 @@ export default function Index({ unduhan, filters }: Props) {
                 </div>
 
                 {/* Pagination */}
-                {unduhan.meta.last_page > 1 && (
+                {pageMeta(unduhan).last_page > 1 && (
                     <div className="flex justify-center pt-2">
                         <Pagination
-                            currentPage={unduhan.meta.current_page}
-                            totalPages={unduhan.meta.last_page}
+                            currentPage={pageMeta(unduhan).current_page}
+                            totalPages={pageMeta(unduhan).last_page}
                             onPageChange={(page) => {
                                 router.get(
                                     route('admin.unduhan.index'),

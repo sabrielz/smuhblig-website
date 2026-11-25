@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -318,11 +319,11 @@ export default function AktivitasIndex({
                     </div>
 
                     {/* Pagination */}
-                    {activities.meta.last_page > 1 && (
+                    {pageMeta(activities).last_page > 1 && (
                         <div className="p-4 border-t border-neutral-100 flex justify-center">
                             <Pagination
-                                currentPage={activities.meta.current_page}
-                                totalPages={activities.meta.last_page}
+                                currentPage={pageMeta(activities).current_page}
+                                totalPages={pageMeta(activities).last_page}
                                 onPageChange={(page) => {
                                     router.get(
                                         '/admin/aktivitas',

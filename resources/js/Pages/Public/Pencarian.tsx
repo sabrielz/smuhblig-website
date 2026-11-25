@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Search, SearchX, ArrowRight, BookOpen, Layers, Bell, Calendar, ChevronRight, Sparkles } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { cn } from '@/lib/utils';
+import { cn , visitPage } from '@/lib/utils';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 import { Pagination } from '@/Components/UI/Pagination';
 import type { SharedProps } from '@/types';
@@ -116,7 +116,7 @@ export default function Pencarian({
     return (
         <PublicLayout>
             <Head>
-                <title>{keyword ? `Hasil Pencarian: "${keyword}"` : 'Pencarian Informasi'} — SMK Muhammadiyah Bligo</title>
+                <title>{`${keyword ? `Hasil Pencarian: "${keyword}"` : 'Pencarian Informasi'} — SMK Muhammadiyah Bligo`}</title>
             </Head>
 
             {/* Hero Header with Search Bar */}
@@ -278,7 +278,7 @@ export default function Pencarian({
                                     </div>
                                     {hasil.artikel.last_page > 1 && (
                                         <div className="pt-4 flex justify-center">
-                                            <Pagination links={hasil.artikel.links || []} />
+                                            <Pagination currentPage={hasil.artikel.current_page} totalPages={hasil.artikel.last_page} onPageChange={visitPage} />
                                         </div>
                                     )}
                                 </div>

@@ -187,7 +187,7 @@ export default function Kontak({ pengaturan, tautan, kontenInfo, faqUmum }: Kont
             {faqUmum && faqUmum.length > 0 && (
                 <section className="py-16 lg:py-20 bg-white border-t border-neutral-200/80">
                     <div className="max-w-4xl mx-auto px-6 sm:px-8">
-                        <FaqSingkatSection items={faqUmum} />
+                        <FaqSingkatSection faqs={faqUmum} />
                     </div>
                 </section>
             )}

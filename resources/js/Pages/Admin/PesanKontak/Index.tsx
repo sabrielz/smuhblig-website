@@ -5,7 +5,7 @@ import { Button } from '@/Components/UI/Button';
 import { Badge } from '@/Components/UI/Badge';
 import { ConfirmDialog } from '@/Components/UI/ConfirmDialog';
 import { Pagination } from '@/Components/UI/Pagination';
-import { cn } from '@/lib/utils';
+import { cn, pageMeta } from '@/lib/utils';
 import {
     Mail,
     Eye,
@@ -312,10 +312,10 @@ export default function Index({ pesans, filters, totalBaru }: Props) {
                     </div>
 
                     {/* Pagination */}
-                    {pesans.meta.last_page > 1 && (
+                    {pageMeta(pesans).last_page > 1 && (
                         <Pagination
-                            currentPage={pesans.meta.current_page}
-                            totalPages={pesans.meta.last_page}
+                            currentPage={pageMeta(pesans).current_page}
+                            totalPages={pageMeta(pesans).last_page}
                             onPageChange={(page) =>
                                 router.get('/admin/pesan', { page, status: filters.status ?? '' })
                             }

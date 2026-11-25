@@ -74,7 +74,7 @@ const COMMAND_ITEMS: CommandItem[] = [
         description: 'Kirim pengumuman resmi ke portal publik',
         section: 'Aksi Cepat',
         icon: Bell,
-        href: '/admin/pengumuman/create',
+        href: '/admin/pengumuman/buat',
         keywords: ['buat', 'pengumuman', 'broadcast', 'notif'],
     },
     {
@@ -197,7 +197,7 @@ const COMMAND_ITEMS: CommandItem[] = [
         description: 'Aspirasi dan pesan dari formulir kontak',
         section: 'Interaksi & Media',
         icon: Mail,
-        href: '/admin/pesan-kontak',
+        href: '/admin/pesan',
         keywords: ['pesan', 'kontak', 'inbox', 'aspirasi', 'email'],
     },
     {
@@ -289,7 +289,7 @@ const COMMAND_ITEMS: CommandItem[] = [
         description: 'Visi misi, sejarah, dan sambutan kepsek',
         section: 'Sistem & Konfigurasi',
         icon: LayoutGrid,
-        href: '/admin/konten-halaman',
+        href: '/admin/konten/beranda',
         keywords: ['halaman', 'statis', 'visi', 'misi', 'sejarah', 'sambutan'],
     },
     {
@@ -307,7 +307,7 @@ const COMMAND_ITEMS: CommandItem[] = [
         description: 'Autentikasi dua faktor TOTP Google Authenticator',
         section: 'Sistem & Konfigurasi',
         icon: Shield,
-        href: '/admin/2fa',
+        href: '/admin/profil',
         keywords: ['2fa', 'keamanan', 'totp', 'autentikasi', 'security'],
     },
 ];

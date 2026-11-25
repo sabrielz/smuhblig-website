@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/utils';
 import React, { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -305,11 +306,11 @@ export default function Index({ mitras, filters }: Props) {
                 </div>
 
                 {/* Pagination */}
-                {mitras.meta.last_page > 1 && (
+                {pageMeta(mitras).last_page > 1 && (
                     <div className="flex justify-center pt-2">
                         <Pagination
-                            currentPage={mitras.meta.current_page}
-                            totalPages={mitras.meta.last_page}
+                            currentPage={pageMeta(mitras).current_page}
+                            totalPages={pageMeta(mitras).last_page}
                             onPageChange={(page) => {
                                 router.get(
                                     route('admin.mitra.index'),

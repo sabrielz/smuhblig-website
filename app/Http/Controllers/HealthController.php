@@ -37,7 +37,7 @@ class HealthController extends Controller
             $start = microtime(true);
             Redis::ping();
             $redisTime = round((microtime(true) - $start) * 1000);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $redisStatus = 'down';
             $status = 'degraded';
         }
