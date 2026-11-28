@@ -270,6 +270,7 @@ export default function Form({ guru, jurusans }: Props) {
                                 Foto Profil (Maks 2 MB, JPG/PNG/WebP)
                             </label>
                             <ImageUpload
+                                crop={{ defaultAspect: '3:4', aspects: ['3:4', '4:5', '1:1', 'asli'], maxOutputWidth: 1000, recommendedWidth: 600 }}
                                 value={guru?.foto_url || undefined}
                                 onChange={(file: File) => {
                                     setData('foto', file);

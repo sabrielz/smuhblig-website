@@ -165,7 +165,7 @@ export default function BeritaShow({
                                     <img
                                         src={article.thumbnail}
                                         alt={article.title}
-                                        className="w-full h-auto max-h-[500px] object-cover"
+                                        className="w-full h-auto max-h-[600px] object-contain bg-neutral-100"
                                     />
                                 </div>
                             )}

@@ -358,6 +358,7 @@ export default function StrukturIndex({ strukturTree, allNodes }: Props) {
                     <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex gap-4">
                         <div className="w-24 shrink-0">
                             <ImageUpload
+                                crop={{ defaultAspect: '1:1', aspects: ['1:1', '3:4', '4:5', 'asli'], maxOutputWidth: 800, recommendedWidth: 400 }}
                                 value={editingNode?.foto_url || undefined}
                                 onChange={(file) => setData('foto', file)}
                                 aspectRatio="aspect-square"

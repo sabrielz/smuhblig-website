@@ -199,6 +199,7 @@ export default function Form({ prestasi, jurusans }: Props) {
                             </label>
                             <div className="max-w-md">
                                 <ImageUpload
+                                    crop={{ defaultAspect: '16:9' }}
                                     value={prestasi?.foto_url || undefined}
                                     onChange={(file) => {
                                         setData('foto', file);

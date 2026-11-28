@@ -159,12 +159,13 @@ export default function Form({ article, categories }: Props) {
     }, [article?.id]);
 
     const handleSubmit = (statusToSave?: string) => {
-        if (statusToSave) {
-            setData('status', statusToSave);
-            transform((d) => ({ ...d, status: statusToSave }));
-        } else {
-            transform((d) => d);
-        }
+        if (statusToSave) setData('status', statusToSave);
+        transform((d) => ({
+            ...d,
+            status: statusToSave ?? d.status,
+            // BR-031: alt wajib saat ada thumbnail baru; pakai judul bila belum diisi
+            thumbnail_alt: d.thumbnail && !d.thumbnail_alt.trim() ? d.title_id.slice(0, 150) : d.thumbnail_alt,
+        }));
         const url = isEdit ? route('admin.artikel.update', { artikel: article!.id }) : route('admin.artikel.store');
         post(url, {
             preserveScroll: true,

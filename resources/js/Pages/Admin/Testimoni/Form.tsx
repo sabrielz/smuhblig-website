@@ -167,6 +167,7 @@ export default function Form({ testimoni }: Props) {
                                 Foto Narasumber (Opsional)
                             </label>
                             <ImageUpload
+                                crop={{ defaultAspect: '1:1', aspects: ['1:1', '4:5', '3:4', 'asli'], maxOutputWidth: 800, recommendedWidth: 400 }}
                                 value={testimoni?.foto_url || undefined}
                                 onChange={(file) => {
                                     setData('foto', file);

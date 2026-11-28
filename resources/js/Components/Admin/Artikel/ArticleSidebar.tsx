@@ -121,6 +121,8 @@ export default function ArticleSidebar({
                 </h3>
 
                 <ImageUpload
+
+                    crop={{ defaultAspect: '16:9' }}
                     value={thumbnailUrl ?? undefined}
                     onChange={(file) => {
                         onFieldChange('thumbnail', file);

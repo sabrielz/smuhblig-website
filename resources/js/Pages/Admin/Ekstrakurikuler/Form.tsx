@@ -133,6 +133,7 @@ export default function Form({ ekskul, gurus }: Props) {
                             </label>
                             <div className="max-w-md">
                                 <ImageUpload
+                                    crop={{ defaultAspect: '16:9' }}
                                     value={ekskul?.foto_url || undefined}
                                     onChange={(file) => {
                                         setData('foto', file);
