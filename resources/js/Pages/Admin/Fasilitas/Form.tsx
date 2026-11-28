@@ -5,13 +5,17 @@ import { Button } from '@/Components/UI/Button';
 import { Input } from '@/Components/UI/Input';
 import { Select } from '@/Components/UI/Select';
 import TipTapEditor from '@/Components/Editor/TipTapEditor';
-import { ArrowLeft, Save, UploadCloud, X, Building2, ImageIcon } from 'lucide-react';
+import { ArrowLeft, Save, UploadCloud, X, Building2, ImageIcon, Crop } from 'lucide-react';
+import { ImageCropper } from '@/Components/UI/ImageCropper';
 import toast from 'react-hot-toast';
 import type { Fasilitas, FasilitasMedia } from '@/types';
 
 interface Props {
     fasilitas: Fasilitas | null;
 }
+
+/** Batas ukuran file asli sebelum diproses (selaras dengan validasi server 20MB). */
+const SOURCE_MAX_MB = 20;
 
 const KATEGORI_OPTIONS = [
     { value: 'ruang_praktik', label: 'Ruang Praktik / Bengkel / Lab' },
@@ -26,6 +30,11 @@ export default function Form({ fasilitas }: Props) {
     const [deletedMediaIds, setDeletedMediaIds] = useState<number[]>([]);
     const [newFiles, setNewFiles] = useState<File[]>([]);
     const [newPreviews, setNewPreviews] = useState<string[]>([]);
+    // URL file asli tiap foto baru, agar bisa diatur ulang tanpa menurunkan kualitas
+    const [newSources, setNewSources] = useState<string[]>([]);
+    const [cropTarget, setCropTarget] = useState<
+        { kind: 'new'; index: number } | { kind: 'existing'; media: FasilitasMedia } | null
+    >(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { data, setData, post, processing, errors } = useForm({
@@ -68,8 +77,8 @@ export default function Form({ fasilitas }: Props) {
                 toast.error(`${file.name} bukan berkas gambar.`);
                 return;
             }
-            if (file.size > 2 * 1024 * 1024) {
-                toast.error(`${file.name} melebihi batas 2MB.`);
+            if (file.size > SOURCE_MAX_MB * 1024 * 1024) {
+                toast.error(`${file.name} melebihi batas ${SOURCE_MAX_MB}MB.`);
                 return;
             }
 
@@ -80,6 +89,7 @@ export default function Form({ fasilitas }: Props) {
         const updatedFiles = [...newFiles, ...validSelected];
         setNewFiles(updatedFiles);
         setNewPreviews([...newPreviews, ...validUrls]);
+        setNewSources([...newSources, ...validUrls]);
         setData('fotos', updatedFiles);
 
         if (fileInputRef.current) {
@@ -104,7 +114,37 @@ export default function Form({ fasilitas }: Props) {
         const updatedPreviews = newPreviews.filter((_, i) => i !== index);
         setNewFiles(updatedFiles);
         setNewPreviews(updatedPreviews);
+        setNewSources(newSources.filter((_, i) => i !== index));
         setData('fotos', updatedFiles);
+    };
+
+    const cropSrc =
+        cropTarget?.kind === 'new'
+            ? newSources[cropTarget.index]
+            : cropTarget?.kind === 'existing'
+              ? cropTarget.media.url
+              : null;
+
+    const handleCropApply = (file: File) => {
+        if (!cropTarget) return;
+        const url = URL.createObjectURL(file);
+        if (cropTarget.kind === 'new') {
+            const files = newFiles.map((f, i) => (i === cropTarget.index ? file : f));
+            setNewFiles(files);
+            setNewPreviews(newPreviews.map((prev, i) => (i === cropTarget.index ? url : prev)));
+            setData('fotos', files);
+        } else {
+            // Foto tersimpan: hasil edit menggantikan foto lama
+            const nextDeleted = [...deletedMediaIds, cropTarget.media.id];
+            const files = [...newFiles, file];
+            setDeletedMediaIds(nextDeleted);
+            setNewFiles(files);
+            setNewPreviews([...newPreviews, url]);
+            setNewSources([...newSources, url]);
+            setData((d) => ({ ...d, fotos: files, deleted_media_ids: nextDeleted }));
+            toast.success('Foto diganti dengan hasil edit. Simpan untuk menerapkan.');
+        }
+        setCropTarget(null);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -336,6 +376,17 @@ export default function Form({ fasilitas }: Props) {
                                                             Batal Hapus
                                                         </Button>
                                                     ) : (
+                                                        <>
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="text-xs py-1 px-2 h-auto bg-white mr-1"
+                                                            onClick={() => setCropTarget({ kind: 'existing', media: m })}
+                                                        >
+                                                            <Crop className="w-3.5 h-3.5 mr-1" />
+                                                            Atur
+                                                        </Button>
                                                         <Button
                                                             type="button"
                                                             size="sm"
@@ -346,6 +397,7 @@ export default function Form({ fasilitas }: Props) {
                                                             <X className="w-3.5 h-3.5 mr-1" />
                                                             Hapus
                                                         </Button>
+                                                        </>
                                                     )}
                                                 </div>
                                                 {isDeleted && (
@@ -377,6 +429,15 @@ export default function Form({ fasilitas }: Props) {
                                                 alt={`Preview ${index + 1}`}
                                                 className="w-full h-full object-cover"
                                             />
+                                            <button
+                                                type="button"
+                                                onClick={() => setCropTarget({ kind: 'new', index })}
+                                                className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[11px] font-semibold text-neutral-800 shadow-sm hover:bg-white"
+                                                title="Atur foto"
+                                            >
+                                                <Crop className="w-3.5 h-3.5" />
+                                                Atur
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleRemoveNew(index)}
@@ -413,7 +474,7 @@ export default function Form({ fasilitas }: Props) {
                                         Klik untuk memilih foto fasilitas
                                     </p>
                                     <p className="text-xs text-neutral-400">
-                                        Bisa memilih lebih dari satu foto sekaligus (tersisa {8 - totalActiveCount} slot)
+                                        Bisa memilih lebih dari satu foto sekaligus (tersisa {8 - totalActiveCount} slot). Klik Atur pada foto untuk mengatur rasio, posisi &amp; zoom.
                                     </p>
                                 </div>
                             </div>
@@ -434,6 +495,19 @@ export default function Form({ fasilitas }: Props) {
                     </div>
                 </form>
             </div>
+            <ImageCropper
+                isOpen={cropTarget !== null}
+                src={cropSrc ?? null}
+                fileName={
+                    cropTarget?.kind === 'existing'
+                        ? cropTarget.media.file_name
+                        : (newFiles[cropTarget?.index ?? 0]?.name ?? 'fasilitas')
+                }
+                defaultAspect="4:3"
+                maxBytes={2 * 1024 * 1024}
+                onCancel={() => setCropTarget(null)}
+                onApply={handleCropApply}
+            />
         </AdminLayout>
     );
 }

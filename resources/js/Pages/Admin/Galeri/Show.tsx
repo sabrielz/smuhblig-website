@@ -3,7 +3,8 @@ import { Head, Link, useForm, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Button } from '@/Components/UI/Button';
 import { ConfirmDialog } from '@/Components/UI/ConfirmDialog';
-import { ArrowLeft, UploadCloud, X, ImageIcon, GripVertical } from 'lucide-react';
+import { ArrowLeft, UploadCloud, X, ImageIcon, GripVertical, Crop, Upload } from 'lucide-react';
+import { ImageCropper } from '@/Components/UI/ImageCropper';
 import { cn } from '@/lib/utils';
 import toast from 'react-hot-toast';
 
@@ -15,6 +16,20 @@ interface Photo {
     size: string;
     sort_order: number;
 }
+
+/** Foto yang sudah dipilih namun belum diunggah. */
+interface StagedPhoto {
+    id: string;
+    file: File;
+    /** URL file asli (sumber editor, kualitas penuh). */
+    source: string;
+    /** URL pratinjau (asli atau hasil edit). */
+    preview: string;
+    edited: boolean;
+}
+
+const MAX_PER_UPLOAD = 20;
+const MAX_MB = 20;
 
 interface Galeri {
     id: number;
@@ -44,36 +59,92 @@ export default function Show({ galeri, photos: initialPhotos }: Props) {
     });
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [staged, setStaged] = useState<StagedPhoto[]>([]);
+    const [cropId, setCropId] = useState<string | null>(null);
+    const cropItem = staged.find((item) => item.id === cropId) ?? null;
 
+    // Lepas object URL saat halaman ditinggalkan
+    const stagedRef = useRef<StagedPhoto[]>([]);
+    stagedRef.current = staged;
+    useEffect(() => {
+        return () => {
+            stagedRef.current.forEach((item) => {
+                URL.revokeObjectURL(item.source);
+                if (item.preview !== item.source) URL.revokeObjectURL(item.preview);
+            });
+        };
+    }, []);
+
+    /** Pilih file -> masuk antrean pratinjau (belum diunggah) agar bisa diatur dulu. */
     const handleUploadFiles = (files: File[]) => {
+        const slots = MAX_PER_UPLOAD - staged.length;
         const validFiles = Array.from(files).filter(file => {
             if (!file.type.startsWith('image/')) {
                 toast.error(`${file.name} bukan berupa file gambar.`);
                 return false;
             }
-            if (file.size > 5 * 1024 * 1024) {
-                toast.error(`${file.name} melebihi batas 5MB.`);
+            if (file.size > MAX_MB * 1024 * 1024) {
+                toast.error(`${file.name} melebihi batas ${MAX_MB}MB.`);
                 return false;
             }
             return true;
         });
 
-        if (validFiles.length > 20) {
-            toast.error('Hanya 20 foto yang bisa diupload sekaligus.');
-            return;
+        if (validFiles.length === 0) return;
+        if (validFiles.length > slots) {
+            toast.error(`Maksimal ${MAX_PER_UPLOAD} foto per unggahan. ${validFiles.length - Math.max(slots, 0)} foto tidak ditambahkan.`);
         }
 
-        if (validFiles.length === 0) return;
+        const added = validFiles.slice(0, Math.max(slots, 0)).map((file) => {
+            const url = URL.createObjectURL(file);
+            return { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, file, source: url, preview: url, edited: false };
+        });
+        setStaged((prev) => [...prev, ...added]);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
 
-        // Immediately upload valid files
+    const removeStaged = (id: string) => {
+        setStaged((prev) => {
+            const item = prev.find((p) => p.id === id);
+            if (item) {
+                URL.revokeObjectURL(item.source);
+                if (item.preview !== item.source) URL.revokeObjectURL(item.preview);
+            }
+            return prev.filter((p) => p.id !== id);
+        });
+    };
+
+    const clearStaged = () => {
+        staged.forEach((item) => {
+            URL.revokeObjectURL(item.source);
+            if (item.preview !== item.source) URL.revokeObjectURL(item.preview);
+        });
+        setStaged([]);
+    };
+
+    const handleCropApply = (file: File) => {
+        if (!cropId) return;
+        setStaged((prev) =>
+            prev.map((item) => {
+                if (item.id !== cropId) return item;
+                if (item.preview !== item.source) URL.revokeObjectURL(item.preview);
+                return { ...item, file, preview: URL.createObjectURL(file), edited: true };
+            }),
+        );
+        setCropId(null);
+    };
+
+    const uploadStaged = () => {
+        if (staged.length === 0) return;
         router.post(route('admin.galeri.uploadFoto', { galeri: galeri.id } as any), {
             _method: 'post',
-            photos: validFiles,
+            photos: staged.map((item) => item.file),
         }, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
-                toast.success('Foto berhasil diunggah.');
+                toast.success(`${staged.length} foto berhasil diunggah.`);
+                clearStaged();
                 reset();
             },
             onError: (err) => {
@@ -169,8 +240,54 @@ export default function Show({ galeri, photos: initialPhotos }: Props) {
                         <UploadCloud className={cn("w-10 h-10 mb-3", isDraggingUpload ? "text-blue-500" : "text-neutral-400 group-hover:text-blue-500")} />
                         <p className="text-sm font-semibold text-neutral-800 mb-1">Upload Foto Baru</p>
                         <p className="text-xs text-neutral-500">Drag & drop atau klik untuk memilih file.</p>
-                        <p className="text-[10px] text-neutral-400 mt-2">Maks 20 foto/upload. 5MB/foto.</p>
+                        <p className="text-[10px] text-neutral-400 mt-2">Maks {MAX_PER_UPLOAD} foto/unggahan, {MAX_MB}MB/foto. Foto bisa diatur sebelum diunggah.</p>
                     </div>
+                    {staged.length > 0 && (
+                        <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/40 p-4">
+                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-sm font-semibold text-neutral-800">
+                                    Siap diunggah ({staged.length})
+                                </p>
+                                <div className="flex items-center gap-2">
+                                    <Button type="button" variant="outline" size="sm" onClick={clearStaged} disabled={!!progress}>
+                                        Batal
+                                    </Button>
+                                    <Button type="button" size="sm" onClick={uploadStaged} disabled={!!progress}>
+                                        <Upload className="mr-1.5 h-4 w-4" />
+                                        Unggah {staged.length} foto
+                                    </Button>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+                                {staged.map((item) => (
+                                    <div key={item.id} className="group relative aspect-square overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100">
+                                        <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover" />
+                                        {item.edited && (
+                                            <span className="absolute left-1 top-1 rounded bg-primary-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                                                Diatur
+                                            </span>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => removeStaged(item.id)}
+                                            aria-label={`Hapus ${item.file.name} dari antrean`}
+                                            className="absolute right-1 top-1 rounded-full bg-red-600 p-1 text-white shadow-sm hover:bg-red-700"
+                                        >
+                                            <X className="h-3 w-3" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCropId(item.id)}
+                                            className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-neutral-800 shadow-sm hover:bg-white"
+                                        >
+                                            <Crop className="h-3 w-3" />
+                                            Atur
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                     {progress && (
                         <div className="mt-4 p-4 border rounded-lg bg-neutral-50 shadow-sm border-neutral-200">
                             <p className="text-sm font-semibold mb-2">Mengunggah Foto...</p>
@@ -244,6 +361,17 @@ export default function Show({ galeri, photos: initialPhotos }: Props) {
                 message="Apakah Anda yakin ingin menghapus foto terpilih? Tindakan ini tidak dapat dibatalkan."
                 variant="danger"
                 confirmLabel="Hapus"
+            />
+            <ImageCropper
+                isOpen={cropItem !== null}
+                src={cropItem?.source ?? null}
+                fileName={cropItem?.file.name ?? 'foto'}
+                defaultAspect="asli"
+                maxOutputWidth={2560}
+                recommendedWidth={1200}
+                maxBytes={MAX_MB * 1024 * 1024}
+                onCancel={() => setCropId(null)}
+                onApply={handleCropApply}
             />
         </AdminLayout>
     );
