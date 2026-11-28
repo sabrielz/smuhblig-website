@@ -24,6 +24,7 @@ interface ArticleData {
     meta_title: string | null;
     meta_description: string | null;
     thumbnail_url: string | null;
+    thumbnail_alt?: string | null;
     title_id: string;
     excerpt_id: string | null;
     content_id: string;
@@ -58,6 +59,7 @@ export default function Form({ article, categories }: Props) {
         meta_title: article?.meta_title ?? '',
         meta_description: article?.meta_description ?? '',
         thumbnail: null as File | null,
+        thumbnail_alt: article?.thumbnail_alt ?? '',
         title_id: article?.title_id ?? '',
         excerpt_id: article?.excerpt_id ?? '',
         content_id: article?.content_id ?? '',
@@ -166,7 +168,7 @@ export default function Form({ article, categories }: Props) {
             forceFormData: true,
             onError: (err) => {
                 if (Object.keys(err).length > 0) {
-                    toast.error('Mohon periksa kembali form yang Anda isikan.');
+                    toast.error(`Mohon periksa kembali form: ${Object.values(err)[0]}`);
                 }
             },
         });
@@ -279,6 +281,7 @@ export default function Form({ article, categories }: Props) {
                         meta_description: data.meta_description,
                         title_id: data.title_id,
                         content_id: data.content_id,
+                        thumbnail_alt: data.thumbnail_alt,
                     }}
                     errors={errors}
                     allowedStatuses={allowedStatuses}

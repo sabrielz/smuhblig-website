@@ -44,6 +44,7 @@ export default function Form({ ekskul, gurus }: Props) {
             },
         },
         foto: null as File | null,
+        foto_alt: '',
         hapus_foto: false,
     });
 
@@ -139,6 +140,14 @@ export default function Form({ ekskul, gurus }: Props) {
                                     }}
                                     error={errors.foto}
                                     aspectRatio="aspect-16/9"
+                                />
+                                <Input
+                                    label="Teks Alt Gambar"
+                                    value={data.foto_alt}
+                                    onChange={(e) => setData('foto_alt', e.target.value)}
+                                    maxLength={150}
+                                    placeholder="Deskripsi singkat gambar (wajib bila mengunggah, maks 150 karakter)"
+                                    error={errors.foto_alt}
                                 />
                             </div>
                         </div>

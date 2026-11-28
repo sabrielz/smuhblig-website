@@ -31,6 +31,7 @@ export default function Form({ mitra, jurusans }: Props) {
         is_active: mitra?.is_active ?? true,
         jurusan_ids: mitra?.jurusan_ids || mitra?.jurusans?.map((j) => j.id) || ([] as number[]),
         logo: null as File | null,
+        logo_alt: '',
         hapus_logo: false,
     });
 
@@ -168,6 +169,14 @@ export default function Form({ mitra, jurusans }: Props) {
                                     if (file) setData('hapus_logo', false);
                                 }}
                                 error={errors.logo}
+                            />
+                            <Input
+                                label="Teks Alt Gambar"
+                                value={data.logo_alt}
+                                onChange={(e) => setData('logo_alt', e.target.value)}
+                                maxLength={150}
+                                placeholder="Deskripsi singkat gambar (wajib bila mengunggah, maks 150 karakter)"
+                                error={errors.logo_alt}
                             />
                             <p className="text-[11px] text-neutral-400 mt-1">
                                 Disarankan format PNG transparan atau WebP untuk tampilan logo terbaik di Beranda.

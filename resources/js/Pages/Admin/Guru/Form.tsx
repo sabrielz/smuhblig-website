@@ -28,6 +28,7 @@ export default function Form({ guru, jurusans }: Props) {
         urutan: number;
         is_active: boolean;
         foto: File | null;
+        foto_alt: string;
         remove_foto: boolean;
         translations: {
             id: { jabatan: string; mapel: string };
@@ -43,6 +44,7 @@ export default function Form({ guru, jurusans }: Props) {
         urutan: guru?.urutan || 0,
         is_active: guru?.is_active ?? true,
         foto: null,
+        foto_alt: '',
         remove_foto: false,
         translations: {
             id: {
@@ -274,6 +276,14 @@ export default function Form({ guru, jurusans }: Props) {
                                     setData('remove_foto', false);
                                 }}
                                 error={errors.foto}
+                            />
+                            <Input
+                                label="Teks Alt Gambar"
+                                value={data.foto_alt}
+                                onChange={(e) => setData('foto_alt', e.target.value)}
+                                maxLength={150}
+                                placeholder="Deskripsi singkat gambar (wajib bila mengunggah, maks 150 karakter)"
+                                error={errors.foto_alt}
                             />
                         </div>
 

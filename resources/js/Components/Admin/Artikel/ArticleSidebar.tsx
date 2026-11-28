@@ -16,6 +16,7 @@ interface ArticleSidebarProps {
         meta_description: string;
         title_id: string;
         content_id: string;
+        thumbnail_alt: string;
     };
     errors: Partial<Record<string, string>>;
     allowedStatuses: string[];
@@ -121,8 +122,21 @@ export default function ArticleSidebar({
 
                 <ImageUpload
                     value={thumbnailUrl ?? undefined}
-                    onChange={(file) => onFieldChange('thumbnail', file)}
+                    onChange={(file) => {
+                        onFieldChange('thumbnail', file);
+                        if (file && !data.thumbnail_alt) {
+                            onFieldChange('thumbnail_alt', data.title_id.slice(0, 150));
+                        }
+                    }}
                     error={errors.thumbnail}
+                />
+                <Input
+                    label="Teks Alt Thumbnail"
+                    value={data.thumbnail_alt}
+                    onChange={(e) => onFieldChange('thumbnail_alt', e.target.value)}
+                    maxLength={150}
+                    placeholder="Deskripsi singkat gambar (maks 150 karakter)"
+                    error={errors.thumbnail_alt}
                 />
                 <p className="text-xs text-neutral-500 -mt-2">
                     Rasio 16:9 direkomendasikan. Maks 2MB.

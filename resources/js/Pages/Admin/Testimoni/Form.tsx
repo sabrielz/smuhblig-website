@@ -39,6 +39,7 @@ export default function Form({ testimoni }: Props) {
             },
         },
         foto: null as File | null,
+        foto_alt: '',
         hapus_foto: false,
     });
 
@@ -172,6 +173,14 @@ export default function Form({ testimoni }: Props) {
                                     if (file) setData('hapus_foto', false);
                                 }}
                                 error={errors.foto}
+                            />
+                            <Input
+                                label="Teks Alt Gambar"
+                                value={data.foto_alt}
+                                onChange={(e) => setData('foto_alt', e.target.value)}
+                                maxLength={150}
+                                placeholder="Deskripsi singkat gambar (wajib bila mengunggah, maks 150 karakter)"
+                                error={errors.foto_alt}
                             />
                             <p className="text-[11px] text-neutral-400 mt-1">
                                 Format: JPG, PNG, WebP (Maks. 3 MB, disarankan rasio 1:1)

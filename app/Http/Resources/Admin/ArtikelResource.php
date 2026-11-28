@@ -38,6 +38,7 @@ class ArtikelResource extends JsonResource
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'thumbnail_url' => $this->getFirstMediaUrl('thumbnail'),
+            'thumbnail_alt' => $this->resource->getFirstMedia('thumbnail')?->getCustomProperty('alt'),
 
             // Text Content (ID)
             'title_id' => $translationId ? $translationId->title : '',
