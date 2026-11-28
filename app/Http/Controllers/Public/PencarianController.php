@@ -61,7 +61,10 @@ class PencarianController extends Controller
                 ->where('is_active', true)
                 ->join('jurusan_translations', function ($join) use ($locale) {
                     $join->on('jurusans.id', '=', 'jurusan_translations.jurusan_id')
-                        ->where('jurusan_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "jurusan_translations.locale = COALESCE((SELECT t2.locale FROM jurusan_translations t2 WHERE t2.jurusan_id = jurusans.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('jurusan_translations.nama', $operator, "%{$q}%")
@@ -92,7 +95,10 @@ class PencarianController extends Controller
                 ->aktif()
                 ->join('pengumuman_translations', function ($join) use ($locale) {
                     $join->on('pengumuman.id', '=', 'pengumuman_translations.pengumuman_id')
-                        ->where('pengumuman_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "pengumuman_translations.locale = COALESCE((SELECT t2.locale FROM pengumuman_translations t2 WHERE t2.pengumuman_id = pengumuman.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('pengumuman_translations.judul', $operator, "%{$q}%")
@@ -122,7 +128,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('agenda_translations', function ($join) use ($locale) {
                     $join->on('agendas.id', '=', 'agenda_translations.agenda_id')
-                        ->where('agenda_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "agenda_translations.locale = COALESCE((SELECT t2.locale FROM agenda_translations t2 WHERE t2.agenda_id = agendas.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('agenda_translations.judul', $operator, "%{$q}%")
@@ -156,7 +165,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('guru_translations', function ($join) use ($locale) {
                     $join->on('guru.id', '=', 'guru_translations.guru_id')
-                        ->where('guru_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "guru_translations.locale = COALESCE((SELECT t2.locale FROM guru_translations t2 WHERE t2.guru_id = guru.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('guru.nama', $operator, "%{$q}%")
@@ -188,7 +200,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('fasilitas_translations', function ($join) use ($locale) {
                     $join->on('fasilitas.id', '=', 'fasilitas_translations.fasilitas_id')
-                        ->where('fasilitas_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "fasilitas_translations.locale = COALESCE((SELECT t2.locale FROM fasilitas_translations t2 WHERE t2.fasilitas_id = fasilitas.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('fasilitas_translations.nama', $operator, "%{$q}%")
@@ -221,7 +236,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('ekstrakurikuler_translations', function ($join) use ($locale) {
                     $join->on('ekstrakurikuler.id', '=', 'ekstrakurikuler_translations.ekstrakurikuler_id')
-                        ->where('ekstrakurikuler_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "ekstrakurikuler_translations.locale = COALESCE((SELECT t2.locale FROM ekstrakurikuler_translations t2 WHERE t2.ekstrakurikuler_id = ekstrakurikuler.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('ekstrakurikuler_translations.nama', $operator, "%{$q}%")
@@ -253,7 +271,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('prestasi_translations', function ($join) use ($locale) {
                     $join->on('prestasi.id', '=', 'prestasi_translations.prestasi_id')
-                        ->where('prestasi_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "prestasi_translations.locale = COALESCE((SELECT t2.locale FROM prestasi_translations t2 WHERE t2.prestasi_id = prestasi.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('prestasi_translations.judul', $operator, "%{$q}%")
@@ -285,7 +306,10 @@ class PencarianController extends Controller
                 ->active()
                 ->join('unduhan_translations', function ($join) use ($locale) {
                     $join->on('unduhan.id', '=', 'unduhan_translations.unduhan_id')
-                        ->where('unduhan_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "unduhan_translations.locale = COALESCE((SELECT t2.locale FROM unduhan_translations t2 WHERE t2.unduhan_id = unduhan.id AND t2.locale = ? LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('unduhan_translations.judul', $operator, "%{$q}%")
@@ -319,7 +343,10 @@ class PencarianController extends Controller
                 ->terbit()
                 ->join('article_translations', function ($join) use ($locale) {
                     $join->on('articles.id', '=', 'article_translations.article_id')
-                        ->where('article_translations.locale', '=', $locale);
+                        ->whereRaw(
+                            "article_translations.locale = COALESCE((SELECT t2.locale FROM article_translations t2 WHERE t2.article_id = articles.id AND t2.locale = ? AND t2.reviewed = 1 LIMIT 1), 'id')",
+                            [$locale]
+                        );
                 })
                 ->where(function ($query) use ($q, $operator) {
                     $query->where('article_translations.title', $operator, "%{$q}%")
@@ -381,7 +408,10 @@ class PencarianController extends Controller
             ->where('is_active', true)
             ->join('jurusan_translations', function ($join) use ($locale) {
                 $join->on('jurusans.id', '=', 'jurusan_translations.jurusan_id')
-                    ->where('jurusan_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "jurusan_translations.locale = COALESCE((SELECT t2.locale FROM jurusan_translations t2 WHERE t2.jurusan_id = jurusans.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('jurusan_translations.nama', $operator, "%{$q}%")
@@ -405,7 +435,10 @@ class PencarianController extends Controller
             ->aktif()
             ->join('pengumuman_translations', function ($join) use ($locale) {
                 $join->on('pengumuman.id', '=', 'pengumuman_translations.pengumuman_id')
-                    ->where('pengumuman_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "pengumuman_translations.locale = COALESCE((SELECT t2.locale FROM pengumuman_translations t2 WHERE t2.pengumuman_id = pengumuman.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('pengumuman_translations.judul', $operator, "%{$q}%")
@@ -430,7 +463,10 @@ class PencarianController extends Controller
             ->active()
             ->join('agenda_translations', function ($join) use ($locale) {
                 $join->on('agendas.id', '=', 'agenda_translations.agenda_id')
-                    ->where('agenda_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "agenda_translations.locale = COALESCE((SELECT t2.locale FROM agenda_translations t2 WHERE t2.agenda_id = agendas.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('agenda_translations.judul', $operator, "%{$q}%")
@@ -455,7 +491,10 @@ class PencarianController extends Controller
             ->active()
             ->join('guru_translations', function ($join) use ($locale) {
                 $join->on('guru.id', '=', 'guru_translations.guru_id')
-                    ->where('guru_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "guru_translations.locale = COALESCE((SELECT t2.locale FROM guru_translations t2 WHERE t2.guru_id = guru.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('guru.nama', $operator, "%{$q}%")
@@ -480,7 +519,10 @@ class PencarianController extends Controller
             ->active()
             ->join('fasilitas_translations', function ($join) use ($locale) {
                 $join->on('fasilitas.id', '=', 'fasilitas_translations.fasilitas_id')
-                    ->where('fasilitas_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "fasilitas_translations.locale = COALESCE((SELECT t2.locale FROM fasilitas_translations t2 WHERE t2.fasilitas_id = fasilitas.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('fasilitas_translations.nama', $operator, "%{$q}%")
@@ -505,7 +547,10 @@ class PencarianController extends Controller
             ->active()
             ->join('ekstrakurikuler_translations', function ($join) use ($locale) {
                 $join->on('ekstrakurikuler.id', '=', 'ekstrakurikuler_translations.ekstrakurikuler_id')
-                    ->where('ekstrakurikuler_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "ekstrakurikuler_translations.locale = COALESCE((SELECT t2.locale FROM ekstrakurikuler_translations t2 WHERE t2.ekstrakurikuler_id = ekstrakurikuler.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('ekstrakurikuler_translations.nama', $operator, "%{$q}%")
@@ -530,7 +575,10 @@ class PencarianController extends Controller
             ->active()
             ->join('prestasi_translations', function ($join) use ($locale) {
                 $join->on('prestasi.id', '=', 'prestasi_translations.prestasi_id')
-                    ->where('prestasi_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "prestasi_translations.locale = COALESCE((SELECT t2.locale FROM prestasi_translations t2 WHERE t2.prestasi_id = prestasi.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('prestasi_translations.judul', $operator, "%{$q}%")
@@ -555,7 +603,10 @@ class PencarianController extends Controller
             ->active()
             ->join('unduhan_translations', function ($join) use ($locale) {
                 $join->on('unduhan.id', '=', 'unduhan_translations.unduhan_id')
-                    ->where('unduhan_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "unduhan_translations.locale = COALESCE((SELECT t2.locale FROM unduhan_translations t2 WHERE t2.unduhan_id = unduhan.id AND t2.locale = ? LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('unduhan_translations.judul', $operator, "%{$q}%")
@@ -580,7 +631,10 @@ class PencarianController extends Controller
             ->terbit()
             ->join('article_translations', function ($join) use ($locale) {
                 $join->on('articles.id', '=', 'article_translations.article_id')
-                    ->where('article_translations.locale', '=', $locale);
+                    ->whereRaw(
+                        "article_translations.locale = COALESCE((SELECT t2.locale FROM article_translations t2 WHERE t2.article_id = articles.id AND t2.locale = ? AND t2.reviewed = 1 LIMIT 1), 'id')",
+                        [$locale]
+                    );
             })
             ->where(function ($query) use ($q, $operator) {
                 $query->where('article_translations.title', $operator, "%{$q}%")

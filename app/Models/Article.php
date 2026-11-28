@@ -129,10 +129,14 @@ class Article extends Model implements HasMedia
     {
         $locale = $locale ?? app()->getLocale();
 
+        // BR-005: konten ID wajib; bila terjemahan lokal belum ada/direview,
+        // artikel tetap tampil dengan fallback ke versi ID (lihat translation()).
         return $query->whereHas('translations', function ($q) use ($locale) {
-            $q->where('locale', $locale);
+            $q->where('locale', 'id');
             if ($locale !== 'id') {
-                $q->where('reviewed', true);
+                $q->orWhere(function ($q2) use ($locale) {
+                    $q2->where('locale', $locale)->where('reviewed', true);
+                });
             }
         });
     }
