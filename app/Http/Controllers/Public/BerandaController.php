@@ -173,7 +173,13 @@ class BerandaController extends Controller
         $kontenJurusan = HalamanKonten::getSection('beranda', 'jurusan', $locale);
         $kontenBerita = HalamanKonten::getSection('beranda', 'berita', $locale);
         $kontenCtaAkhir = HalamanKonten::getSection('beranda', 'cta_akhir', $locale);
-        $statistik = Statistik::active()->ordered()->get();
+        $statistik = Statistik::active()->ordered()->get()->map(fn (Statistik $item): array => [
+            'key' => $item->key,
+            'label' => ($locale !== 'id' && filled($item->label_en)) ? $item->label_en : $item->label,
+            'value' => (int) $item->nilai,
+            'suffix' => $item->suffix,
+            'icon_name' => $item->icon_name,
+        ])->values();
 
         $pengumumanUrgentModel = Pengumuman::query()
             ->aktif()

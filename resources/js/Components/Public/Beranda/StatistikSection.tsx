@@ -5,37 +5,44 @@ import { staggerContainer, scaleIn } from '@/lib/motion';
 
 function AnimatedCounter({
     value,
-    suffix = '+',
+    suffix = '',
+    grouping = true,
 }: {
     value: number;
     suffix?: string;
+    grouping?: boolean;
 }) {
+    const target = Number.isFinite(Number(value)) ? Number(value) : 0;
     const [count, setCount] = useState(0);
     const ref = useRef<HTMLSpanElement>(null);
     const inView = useInView(ref, { once: true, margin: '-60px' });
 
     useEffect(() => {
         if (!inView) return;
+        if (target <= 0) {
+            setCount(0);
+            return;
+        }
 
         const duration = 2000;
         const steps = 60;
-        const increment = value / steps;
+        const increment = target / steps;
         let current = 0;
         let step = 0;
 
         const timer = setInterval(() => {
             step++;
-            current = Math.min(Math.round(increment * step), value);
+            current = Math.min(Math.round(increment * step), target);
             setCount(current);
-            if (current >= value) clearInterval(timer);
+            if (current >= target) clearInterval(timer);
         }, duration / steps);
 
         return () => clearInterval(timer);
-    }, [inView, value]);
+    }, [inView, target]);
 
     return (
         <span ref={ref} className="tabular-nums">
-            {count.toLocaleString('id-ID')}
+            {grouping ? count.toLocaleString('id-ID') : count}
             {suffix}
         </span>
     );
@@ -114,9 +121,16 @@ export function StatistikSection({ statistik }: StatistikSectionProps) {
                     className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8"
                 >
                     {statistik.map((item, idx) => {
-                        const IconComponent = item.icon_name
-                            ? ((icons as any)[item.icon_name] || icons.Activity)
-                            : icons.Activity;
+                        const iconKey = item.icon_name
+                            ? item.icon_name
+                                  .split(/[-_\s]+/)
+                                  .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+                                  .join('')
+                            : '';
+                        const IconComponent =
+                            (iconKey && (icons as Record<string, unknown>)[iconKey]
+                                ? (icons as Record<string, unknown>)[iconKey]
+                                : icons.Activity) as icons.LucideIcon;
 
                         return (
                             <motion.div
@@ -131,7 +145,8 @@ export function StatistikSection({ statistik }: StatistikSectionProps) {
                                 <div className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-2">
                                     <AnimatedCounter
                                         value={item.value}
-                                        suffix={item.suffix ?? '+'}
+                                        suffix={item.suffix ?? ''}
+                                        grouping={!item.key?.startsWith('tahun')}
                                     />
                                 </div>
 
