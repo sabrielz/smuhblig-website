@@ -25,6 +25,7 @@ class StoreArtikelRequest extends FormRequest
 
         return [
             'category_id' => ['required', 'exists:categories,id'],
+            'slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('articles', 'slug')],
             'status' => ['required', Rule::in(ArticleWorkflow::allowedStatuses($user))],
             'published_at' => ['nullable', 'date'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -51,6 +52,17 @@ class StoreArtikelRequest extends FormRequest
             // Tags (Maksimal 10 tag, setiap tag max 40 karakter)
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['string', 'max:40'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.',
+            'slug.unique' => 'Slug sudah dipakai artikel lain.',
         ];
     }
 }

@@ -104,3 +104,13 @@ export const springTap: TargetAndTransition = {
         damping: 15,
     },
 };
+
+/** Transisi cepat untuk indikator status UI (ikon/teks validasi), 200ms. */
+export const statusPop: Variants = {
+    hidden: { opacity: 0, scale: 0.6 },
+    visible: {
+        opacity: 1,
+        scale: 1,
+        transition: { duration: 0.2, ease: 'easeOut' },
+    },
+};

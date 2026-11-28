@@ -87,7 +87,7 @@ class AgendaPublikController extends Controller
 
         $resource = (new AgendaResource($agenda))->resolve();
 
-        $siteLogo = Pengaturan::get('site_logo') ?: url('/images/og-default.jpg');
+        $siteLogo = Pengaturan::get('site_logo') ? url(Pengaturan::get('site_logo')) : url('/images/og-default.jpg');
         SEOMeta::setTitle(($resource['judul'] ?? 'Agenda').' | SMK Muhammadiyah Bligo');
         SEOMeta::setDescription(strip_tags(mb_substr($resource['deskripsi'] ?? '', 0, 160)));
         SEOMeta::setCanonical(route('agenda.show', ['agenda' => $agenda->slug]));

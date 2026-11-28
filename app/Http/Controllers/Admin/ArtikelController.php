@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ArticleStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CekSlugArtikelRequest;
 use App\Http\Requests\Admin\KembalikanArtikelRequest;
 use App\Http\Requests\Admin\StoreArtikelRequest;
 use App\Http\Requests\Admin\UpdateArtikelRequest;
@@ -18,11 +19,13 @@ use App\Models\Pengaturan;
 use App\Models\User;
 use App\Services\HtmlSanitizer;
 use App\Services\NotifikasiService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class ArtikelController extends Controller
@@ -107,6 +110,36 @@ class ArtikelController extends Controller
         ]);
     }
 
+    /**
+     * Cek ketersediaan slug artikel (dipanggil form secara real-time).
+     */
+    public function cekSlug(CekSlugArtikelRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+        $ignoreId = isset($validated['ignore_id']) ? (int) $validated['ignore_id'] : null;
+        $normalized = Str::limit(Str::slug($validated['slug']), 200, '');
+        $normalized = rtrim($normalized, '-');
+
+        if ($normalized === '') {
+            return response()->json([
+                'slug' => '',
+                'available' => false,
+                'suggestion' => null,
+            ]);
+        }
+
+        $taken = Article::query()
+            ->where('slug', $normalized)
+            ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
+            ->exists();
+
+        return response()->json([
+            'slug' => $normalized,
+            'available' => ! $taken,
+            'suggestion' => $taken ? Article::uniqueSlug($normalized, $ignoreId) : null,
+        ]);
+    }
+
     public function store(StoreArtikelRequest $request)
     {
         $validated = $request->validated();
@@ -114,11 +147,9 @@ class ArtikelController extends Controller
         DB::beginTransaction();
 
         try {
-            // Inject title into request for Spatie Slug generation
-            $request->merge(['title' => $validated['title_id']]);
-
             $article = Article::create([
                 'user_id' => Auth::id(),
+                'slug' => Article::uniqueSlug($validated['slug'] ?? $validated['title_id']),
                 'category_id' => $validated['category_id'],
                 'status' => $validated['status'],
                 'published_at' => $validated['status'] === ArticleStatus::Published->value
@@ -252,7 +283,11 @@ class ArtikelController extends Controller
                 ArticleRevision::whereIn('id', $excessRevisions)->delete();
             }
 
+            $slugSource = $validated['slug']
+                ?? (str_starts_with((string) $artikel->slug, 'untitled') ? $validated['title_id'] : null);
+
             $artikel->update([
+                'slug' => $slugSource !== null ? Article::uniqueSlug($slugSource, $artikel->id) : $artikel->slug,
                 'category_id' => $validated['category_id'],
                 'status' => $validated['status'],
                 'published_at' => $validated['status'] === ArticleStatus::Published->value

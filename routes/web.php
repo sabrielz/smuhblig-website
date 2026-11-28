@@ -185,6 +185,7 @@ Route::middleware(['auth', EnsureHasCmsRole::class, 'ensure.2fa'])
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Artikel
+        Route::get('/artikel/cek-slug', [ArtikelController::class, 'cekSlug'])->middleware('throttle:60,1')->name('artikel.cek-slug');
         Route::get('/artikel/{artikel}/preview', [ArtikelController::class, 'preview'])->name('artikel.preview');
         Route::post('/artikel/{artikel}/publish', [ArtikelController::class, 'publish'])->name('artikel.publish');
         Route::post('/artikel/{artikel}/kembalikan', [ArtikelController::class, 'kembalikan'])->name('artikel.kembalikan');

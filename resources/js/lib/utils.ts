@@ -82,3 +82,31 @@ export function visitPage(page: number): void {
     const query = Object.fromEntries(new URLSearchParams(window.location.search));
     router.get(window.location.pathname, { ...query, page }, { preserveState: true });
 }
+
+/**
+ * Normalisasi path berkas publik menjadi URL absolut-root.
+ * Menerima "storage/x.png", "/storage/x.png", "x.png" (relatif ke /storage), atau URL penuh.
+ */
+export function storageUrl(path: string | null | undefined): string {
+    if (!path) return '';
+    if (/^(https?:)?\/\//.test(path) || path.startsWith('data:')) return path;
+    const clean = path.replace(/^\/+/, '');
+    return clean.startsWith('storage/') ? `/${clean}` : `/storage/${clean}`;
+}
+
+/**
+ * Ubah teks bebas menjadi slug URL (huruf kecil, angka, tanda hubung).
+ * `final` = false mempertahankan tanda hubung di akhir agar nyaman saat mengetik.
+ */
+export function slugify(text: string, final = true): string {
+    const slug = text
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/-{2,}/g, '-')
+        .replace(/^-+/, '')
+        .slice(0, 200);
+
+    return final ? slug.replace(/-+$/, '') : slug;
+}

@@ -70,7 +70,7 @@ class PengumumanController extends Controller
         AnalitikService::catat(request(), 'pengumuman', $pengumuman->id);
         $resource = (new PengumumanResource($pengumuman))->resolve();
 
-        $siteLogo = Pengaturan::get('site_logo') ?: url('/images/og-default.jpg');
+        $siteLogo = Pengaturan::get('site_logo') ? url(Pengaturan::get('site_logo')) : url('/images/og-default.jpg');
         SEOMeta::setTitle(($resource['judul'] ?? 'Pengumuman').' | SMK Muhammadiyah Bligo');
         SEOMeta::setDescription(strip_tags(mb_substr($resource['konten'] ?? '', 0, 160)));
         SEOMeta::setCanonical(route('pengumuman.show', ['pengumuman' => $pengumuman->slug]));

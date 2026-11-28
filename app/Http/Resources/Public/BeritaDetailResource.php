@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Spatie\Tags\Tag;
 
 /**
  * @mixin Article
@@ -48,13 +49,19 @@ class BeritaDetailResource extends JsonResource
                 ? "{$this->getFirstMediaUrl('thumbnail', 'thumb')} 400w, {$this->getFirstMediaUrl('thumbnail', 'large')} 1200w"
                 : null,
             'thumbnail_alt' => $translation?->title ?: 'Thumbnail Berita',
-            'tags' => array_map(function ($tag) {
+            'tags' => $this->tags->filter(fn ($tag) => $tag instanceof Tag)->map(function (Tag $tag): array {
+                $locale = app()->getLocale();
+
                 return [
-                    'id' => is_array($tag) ? ($tag['id'] ?? 0) : ($tag->id ?? 0),
-                    'name' => is_array($tag) ? ($tag['name'] ?? '') : ($tag->name ?? ''),
-                    'slug' => is_array($tag) ? ($tag['slug'] ?? '') : ($tag->slug ?? ''),
+                    'id' => $tag->id,
+                    'name' => (string) ($tag->getTranslation('name', $locale, false)
+                        ?: $tag->getTranslation('name', 'id', false)
+                        ?: collect($tag->getTranslations('name'))->first()),
+                    'slug' => (string) ($tag->getTranslation('slug', $locale, false)
+                        ?: $tag->getTranslation('slug', 'id', false)
+                        ?: collect($tag->getTranslations('slug'))->first()),
                 ];
-            }, $this->tags->toArray()),
+            })->values()->all(),
         ];
     }
 }

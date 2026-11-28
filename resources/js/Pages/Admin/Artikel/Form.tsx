@@ -7,6 +7,7 @@ import { AiPanel } from '@/Components/Editor/AiPanel';
 import ArticleHeader from '@/Components/Admin/Artikel/ArticleHeader';
 import ArticleEditorCard from '@/Components/Admin/Artikel/ArticleEditorCard';
 import ArticleSidebar from '@/Components/Admin/Artikel/ArticleSidebar';
+import SlugField from '@/Components/Admin/Artikel/SlugField';
 import LanguageTabs from '@/Components/Admin/Artikel/LanguageTabs';
 import { useArticleAi } from '@/Components/Admin/Artikel/useArticleAi';
 import { toast } from 'react-hot-toast';
@@ -25,6 +26,7 @@ interface ArticleData {
     meta_description: string | null;
     thumbnail_url: string | null;
     thumbnail_alt?: string | null;
+    slug: string;
     title_id: string;
     excerpt_id: string | null;
     content_id: string;
@@ -53,6 +55,7 @@ export default function Form({ article, categories }: Props) {
 
     const { data, setData, transform, post, processing, errors } = useForm({
         _method: isEdit ? 'put' : 'post',
+        slug: article?.slug ?? '',
         category_id: article?.category_id?.toString() ?? '',
         status: article?.status ?? 'draft',
         published_at: article?.published_at ? article.published_at.slice(0, 16) : '',
@@ -267,6 +270,16 @@ export default function Form({ article, categories }: Props) {
                             aiEnabled={aiEnabled}
                             onTranslate={() => void handleTranslate()}
                             isTranslating={translateJob.isPolling}
+                            slugField={
+                                <SlugField
+                                    value={data.slug}
+                                    title={data.title_id}
+                                    articleId={article?.id}
+                                    initialAuto={!isEdit || !article?.slug || article.slug.startsWith('untitled')}
+                                    error={errors.slug}
+                                    onChange={(slug) => setData('slug', slug)}
+                                />
+                            }
                         />
                     </div>
                 </div>

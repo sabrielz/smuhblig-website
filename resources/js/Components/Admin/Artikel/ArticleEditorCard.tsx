@@ -3,6 +3,7 @@ import { Textarea } from '@/Components/UI/Textarea';
 import { TipTapEditor } from '@/Components/Editor/TipTapEditor';
 import { Sparkles } from 'lucide-react';
 import type { Editor } from '@tiptap/react';
+import type { ReactNode } from 'react';
 
 interface ArticleEditorCardProps {
     activeTab: 'id' | 'en';
@@ -20,6 +21,8 @@ interface ArticleEditorCardProps {
     aiEnabled: boolean;
     onTranslate: () => void;
     isTranslating: boolean;
+    /** Field slug, ditampilkan tepat di bawah judul (tab ID). */
+    slugField?: ReactNode;
 }
 
 export default function ArticleEditorCard({
@@ -31,6 +34,7 @@ export default function ArticleEditorCard({
     aiEnabled,
     onTranslate,
     isTranslating,
+    slugField,
 }: ArticleEditorCardProps) {
     return (
         <div className="p-6 flex flex-col gap-6">
@@ -46,6 +50,8 @@ export default function ArticleEditorCard({
                         className="text-lg font-medium"
                         required
                     />
+
+                    {slugField}
 
                     <Textarea
                         label="Ringkasan / Excerpt (ID)"

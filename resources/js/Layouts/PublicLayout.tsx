@@ -1,3 +1,4 @@
+import { storageUrl } from '@/lib/utils';
 import React from 'react';
 import { Head, usePage } from '@inertiajs/react';
 import parse from 'html-react-parser';
@@ -43,7 +44,7 @@ export default function PublicLayout({ children, jsonLd: additionalJsonLd }: Pub
                 name: siteName,
                 url: baseUrl,
                 description: siteDescription,
-                logo: pengaturan?.site_logo || { '@type': 'ImageObject', url: `${baseUrl}/icon-512.png`, width: 512, height: 512 },
+                logo: pengaturan?.site_logo ? `${baseUrl}${storageUrl(pengaturan.site_logo)}` : { '@type': 'ImageObject', url: `${baseUrl}/icon-512.png`, width: 512, height: 512 },
                 areaServed: { '@type': 'AdministrativeArea', name: 'Kabupaten Pekalongan, Jawa Tengah' },
                 knowsAbout: [
                     'Akuntansi dan Keuangan Lembaga',

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -43,20 +44,40 @@ class Article extends Model implements HasMedia
 
     public function getSlugOptions(): SlugOptions
     {
+        // Slug ditetapkan eksplisit oleh controller (lihat uniqueSlug()).
+        // Fallback ini hanya dipakai bila slug kosong, mis. dari seeder.
         return SlugOptions::create()
-            ->generateSlugsFrom(function ($model) {
-                // If translation title is available in the payload or already saved
-                // Since this runs on saving, we might not have translation relationship loaded if they are pushed simultaneously
-                // Usually it's better to manually specify a string or handle it gracefully
-                if (request()->has('title')) {
-                    return request()->input('title');
-                }
+            ->generateSlugsFrom(function (self $model): string {
+                $title = $model->exists
+                    ? $model->translations()->where('locale', 'id')->value('title')
+                    : null;
 
-                $translation = $model->translation(app()->getLocale());
-
-                return $translation ? $translation->title : 'untitled';
+                return $title ?: 'artikel';
             })
-            ->saveSlugsTo('slug');
+            ->saveSlugsTo('slug')
+            ->preventOverwrite()
+            ->doNotGenerateSlugsOnUpdate();
+    }
+
+    /**
+     * Buat slug unik dari teks bebas (judul atau slug ketikan pengguna).
+     */
+    public static function uniqueSlug(string $text, ?int $ignoreId = null): string
+    {
+        $base = Str::limit(Str::slug($text), 200, '') ?: 'artikel';
+        $base = rtrim($base, '-');
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn (Builder $q) => $q->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     public function registerMediaCollections(): void

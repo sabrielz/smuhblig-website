@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { Instagram, Youtube, Facebook, Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/lib/utils';
+import { cn, storageUrl } from '@/lib/utils';
 import { fadeInUp, staggerContainer } from '@/lib/motion';
 import type { SharedProps } from '@/types';
 
@@ -147,7 +147,7 @@ export default function Footer() {
                         <div className="flex items-center gap-3">
                             {pengaturan?.site_logo ? (
                                 <img
-                                    src={`/storage/${pengaturan.site_logo}`}
+                                    src={storageUrl(pengaturan.site_logo)}
                                     alt={`Logo ${siteName}`}
                                     className="h-10 w-auto object-contain"
                                 />
