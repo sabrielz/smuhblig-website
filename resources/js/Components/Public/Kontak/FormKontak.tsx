@@ -2,7 +2,6 @@ import React from 'react';
 import { usePage, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
-    MessageSquare,
     Mail,
     PhoneCall,
     CheckCircle,
@@ -11,7 +10,7 @@ import {
     FileText,
     Send,
 } from 'lucide-react';
-import { slideFromLeft, fadeInUp, scaleIn } from '@/lib/motion';
+import { scaleIn } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -25,8 +24,8 @@ interface FormData {
 }
 
 const inputClass = cn(
-    'w-full px-4 py-3 text-sm rounded-xl border border-neutral-100',
-    'bg-white text-neutral-900 placeholder-neutral-300',
+    'w-full px-4 py-3 text-sm rounded-xl border border-neutral-200',
+    'bg-neutral-50/60 text-neutral-900 placeholder-neutral-400 focus:bg-white',
     'outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/15',
     'transition-all duration-200',
 );
@@ -67,52 +66,7 @@ export function FormKontak() {
     const rateLimitError = (errors as Record<string, string>).rate_limit;
 
     return (
-        <section className="py-20 lg:py-28 bg-white border-t border-neutral-100">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
-                    {/* Left — Intro text */}
-                    <motion.div
-                        variants={slideFromLeft}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                    >
-                        <p className="text-xs font-bold tracking-[0.2em] uppercase text-gold-500 mb-3">
-                            FORMULIR KONTAK
-                        </p>
-                        <h2 className="font-serif text-3xl lg:text-4xl font-bold text-primary-600 mb-6 leading-tight">
-                            Kirim <span className="text-gold-500">Pesan</span>
-                        </h2>
-                        <p className="text-neutral-500 text-base leading-relaxed mb-8">
-                            Punya pertanyaan seputar PPDB, jurusan, fasilitas, atau kerjasama?
-                            Tim kami siap membantu. Isi formulir ini dan kami akan merespons
-                            secepatnya.
-                        </p>
-
-                        {/* Info Tips */}
-                        <div className="space-y-3">
-                            {[
-                                { icon: <MessageSquare size={16} strokeWidth={1.5} />, text: 'Pesan akan dibalas dalam 1×24 jam kerja.' },
-                                { icon: <Mail size={16} strokeWidth={1.5} />, text: 'Pastikan alamat email Anda aktif untuk menerima balasan.' },
-                                { icon: <PhoneCall size={16} strokeWidth={1.5} />, text: 'Untuk urusan mendesak, hubungi langsung via telepon.' },
-                            ].map((tip, i) => (
-                                <div key={i} className="flex items-start gap-3 text-sm text-neutral-500">
-                                    <div className="w-7 h-7 rounded-lg bg-primary-600/8 flex items-center justify-center shrink-0 text-primary-600 mt-0.5">
-                                        {tip.icon}
-                                    </div>
-                                    {tip.text}
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    {/* Right — Form */}
-                    <motion.div
-                        variants={fadeInUp}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                    >
+        <div>
                         {/* Success state */}
                         {isSuccess ? (
                             <motion.div
@@ -136,7 +90,7 @@ export function FormKontak() {
                             <form
                                 onSubmit={handleSubmit}
                                 noValidate
-                                className="bg-neutral-50 rounded-3xl border border-neutral-100 p-6 sm:p-8 space-y-5"
+                                className="space-y-5"
                             >
                                 {/* Rate limit error global */}
                                 {rateLimitError && (
@@ -147,7 +101,7 @@ export function FormKontak() {
                                 )}
 
                                 {/* Row 1: Nama + Email */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div className="space-y-5">
                                     <div>
                                         <label htmlFor="kontak-nama" className={labelClass}>
                                             Nama Lengkap <span className="text-red-500">*</span>
@@ -156,7 +110,7 @@ export function FormKontak() {
                                             <User
                                                 size={15}
                                                 strokeWidth={1.5}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-300"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
                                             />
                                             <input
                                                 id="kontak-nama"
@@ -180,7 +134,7 @@ export function FormKontak() {
                                             <Mail
                                                 size={15}
                                                 strokeWidth={1.5}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-300"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
                                             />
                                             <input
                                                 id="kontak-email"
@@ -198,7 +152,7 @@ export function FormKontak() {
                                 </div>
 
                                 {/* Row 2: Telepon + Subjek */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div className="space-y-5">
                                     <div>
                                         <label htmlFor="kontak-telepon" className={labelClass}>
                                             Nomor Telepon
@@ -208,7 +162,7 @@ export function FormKontak() {
                                             <PhoneCall
                                                 size={15}
                                                 strokeWidth={1.5}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-300"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
                                             />
                                             <input
                                                 id="kontak-telepon"
@@ -232,7 +186,7 @@ export function FormKontak() {
                                             <FileText
                                                 size={15}
                                                 strokeWidth={1.5}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-300"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
                                             />
                                             <input
                                                 id="kontak-subjek"
@@ -296,7 +250,7 @@ export function FormKontak() {
                                     type="submit"
                                     disabled={processing}
                                     className={cn(
-                                        'w-full sm:w-auto flex items-center justify-center gap-2.5',
+                                        'w-full flex items-center justify-center gap-2.5',
                                         'px-8 py-4 rounded-xl',
                                         'bg-gold-500 text-white text-sm font-bold',
                                         'hover:bg-gold-600 transition-all duration-200',
@@ -322,10 +276,7 @@ export function FormKontak() {
                                 </button>
                             </form>
                         )}
-                    </motion.div>
-                </div>
-            </div>
-        </section>
+        </div>
     );
 }
 

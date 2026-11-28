@@ -2,7 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Phone, Mail, MapPin, Clock, Send, ChevronRight, Sparkles, MessageSquare, ExternalLink } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, Send, ChevronRight, Sparkles, MessageSquare, ExternalLink, PhoneCall } from 'lucide-react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import { InfoDanPeta } from '@/Components/Public/Kontak/InfoDanPeta';
 import { FormKontak } from '@/Components/Public/Kontak/FormKontak';
@@ -177,6 +177,25 @@ export default function Kontak({ pengaturan, tautan, kontenInfo, faqUmum }: Kont
                                         referrerPolicy="no-referrer-when-downgrade"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Tips sebelum mengirim pesan */}
+                            <div className="bg-white rounded-3xl border border-neutral-200/90 p-6 shadow-sm">
+                                <h3 className="font-bold text-base text-neutral-900 mb-4">Sebelum Mengirim Pesan</h3>
+                                <ul className="space-y-3">
+                                    {[
+                                        { icon: MessageSquare, text: 'Pesan dibalas dalam 1×24 jam kerja.' },
+                                        { icon: Mail, text: 'Pastikan alamat email Anda aktif untuk menerima balasan.' },
+                                        { icon: PhoneCall, text: 'Untuk urusan mendesak, hubungi langsung via telepon.' },
+                                    ].map(({ icon: Icon, text }) => (
+                                        <li key={text} className="flex items-start gap-3 text-sm text-neutral-600">
+                                            <span className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center shrink-0 text-primary-600">
+                                                <Icon size={16} strokeWidth={1.5} />
+                                            </span>
+                                            <span className="pt-1.5 leading-snug">{text}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
                         </div>
                     </div>
