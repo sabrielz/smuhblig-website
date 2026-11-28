@@ -117,7 +117,7 @@ export function Lightbox({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-0 sm:p-8 focus:outline-none"
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-0 sm:p-8 focus:outline-none"
                 onClick={onClose}
             >
                 {/* Header Title */}
