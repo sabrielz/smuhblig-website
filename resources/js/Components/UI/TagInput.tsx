@@ -1,6 +1,7 @@
-import React, { useState, KeyboardEvent } from 'react';
+import React, { useEffect, useState, KeyboardEvent, ClipboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { cleanTag, hasMultipleTags, mergeTags, parseTags } from '@/lib/tags';
 
 export interface TagInputProps {
     value: string[];
@@ -11,6 +12,9 @@ export interface TagInputProps {
     error?: string;
 }
 
+/** Tombol keyboard yang menyelesaikan satu tag. */
+const COMMIT_KEYS = new Set(['Enter', ',', ';', 'Tab']);
+
 export function TagInput({
     value = [],
     onChange,
@@ -20,24 +24,34 @@ export function TagInput({
     error,
 }: TagInputProps) {
     const [inputValue, setInputValue] = useState('');
+    const [notice, setNotice] = useState<string | null>(null);
 
-    const addTag = (rawText: string) => {
-        const clean = rawText.trim().replace(/^#+/, '');
-        if (!clean) return;
+    // Ringkasan hasil tempel hilang sendiri setelah beberapa detik
+    useEffect(() => {
+        if (!notice) return;
+        const timer = window.setTimeout(() => setNotice(null), 4000);
+        return () => window.clearTimeout(timer);
+    }, [notice]);
 
-        if (value.length >= maxTags) return;
+    /** Tambahkan sejumlah tag mentah sekaligus, lalu laporkan yang dilewati. */
+    const addTags = (incoming: string[], announce: boolean) => {
+        if (incoming.length === 0) return;
+        const result = mergeTags(value, incoming, maxTags);
+        if (result.added.length > 0) onChange(result.tags);
 
-        // Cegah duplikat (case insensitive)
-        const isDuplicate = value.some(
-            (t) => t.toLowerCase() === clean.toLowerCase()
-        );
-        if (isDuplicate) {
-            setInputValue('');
-            return;
+        if (announce || result.duplicates.length > 0 || result.overLimit.length > 0) {
+            const parts: string[] = [];
+            if (result.added.length > 0) parts.push(`${result.added.length} tag ditambahkan`);
+            if (result.duplicates.length > 0) parts.push(`${result.duplicates.length} duplikat dilewati`);
+            if (result.overLimit.length > 0) parts.push(`${result.overLimit.length} melebihi batas ${maxTags} tag`);
+            setNotice(parts.join(' · ') || null);
         }
+    };
 
-        onChange([...value, clean]);
+    const commitInput = () => {
+        const tag = cleanTag(inputValue);
         setInputValue('');
+        if (tag) addTags([tag], false);
     };
 
     const removeTag = (indexToRemove: number) => {
@@ -45,14 +59,44 @@ export function TagInput({
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter' || e.key === ',') {
+        if (e.nativeEvent.isComposing) return; // jangan ganggu IME
+        if (COMMIT_KEYS.has(e.key)) {
+            // Tab tanpa isi tetap berpindah fokus seperti biasa
+            if (e.key === 'Tab' && !inputValue.trim()) return;
             e.preventDefault();
-            addTag(inputValue);
+            commitInput();
         } else if (e.key === 'Backspace' && !inputValue && value.length > 0) {
             e.preventDefault();
             removeTag(value.length - 1);
         }
     };
+
+    const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+        const pasted = e.clipboardData.getData('text');
+        if (!hasMultipleTags(pasted)) return; // satu tag: biarkan tempel biasa
+
+        e.preventDefault();
+        const input = e.currentTarget;
+        const start = input.selectionStart ?? inputValue.length;
+        const end = input.selectionEnd ?? inputValue.length;
+        const combined = inputValue.slice(0, start) + pasted + inputValue.slice(end);
+        setInputValue('');
+        addTags(parseTags(combined), true);
+    };
+
+    // Menangani pemisah yang masuk tanpa keydown (keyboard virtual, autocomplete, drop teks)
+    const handleChange = (text: string) => {
+        if (!/[,，、;；\r\n\t]/.test(text)) {
+            setInputValue(text);
+            return;
+        }
+        const segments = text.split(/[,，、;；\r\n\t]/);
+        const rest = segments.pop() ?? '';
+        addTags(parseTags(segments.join(',')), false);
+        setInputValue(rest.trimStart());
+    };
+
+    const helpText = 'Enter, koma, atau titik koma untuk menambah tag. Bisa tempel banyak tag sekaligus.';
 
     return (
         <div className={cn('w-full', className)}>
@@ -85,22 +129,30 @@ export function TagInput({
                     <input
                         type="text"
                         value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
+                        onChange={(e) => handleChange(e.target.value)}
                         onKeyDown={handleKeyDown}
+                        onPaste={handlePaste}
                         onBlur={() => {
-                            if (inputValue.trim()) {
-                                addTag(inputValue);
-                            }
+                            if (inputValue.trim()) commitInput();
                         }}
                         placeholder={value.length === 0 ? placeholder : ''}
+                        aria-label="Tambah tag"
                         className="flex-1 min-w-[120px] bg-transparent text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none px-1 py-0.5"
                     />
                 )}
             </div>
 
-            <div className="flex items-center justify-between mt-1 text-xs text-neutral-400">
-                <span>{error ? <span className="text-red-500">{error}</span> : 'Tekan Enter atau koma (,) untuk menambah tag'}</span>
-                <span>
+            <div className="flex items-center justify-between gap-3 mt-1 text-xs text-neutral-400">
+                <span role="status" aria-live="polite">
+                    {error ? (
+                        <span className="text-red-500">{error}</span>
+                    ) : notice ? (
+                        <span className="text-primary-600">{notice}</span>
+                    ) : (
+                        helpText
+                    )}
+                </span>
+                <span className="shrink-0">
                     {value.length}/{maxTags}
                 </span>
             </div>

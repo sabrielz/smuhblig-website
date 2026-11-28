@@ -52,4 +52,48 @@ describe('TagInput component', () => {
 
         expect(handleChange).toHaveBeenCalledWith(['prestasi']);
     });
+
+    it('memecah tag otomatis saat banyak tag ditempel', () => {
+        const handleChange = vi.fn();
+        render(<TagInput value={['BeritaSekolah']} onChange={handleChange} />);
+
+        const input = screen.getByRole('textbox');
+        fireEvent.paste(input, {
+            clipboardData: {
+                getData: () => '#HariGuruNasional2026, #HGN2026,#SMKMuhammadiyahBligo,#BeritaSekolah,#PendidikanPekalongan',
+            },
+        });
+
+        expect(handleChange).toHaveBeenCalledWith([
+            'BeritaSekolah',
+            'HariGuruNasional2026',
+            'HGN2026',
+            'SMKMuhammadiyahBligo',
+            'PendidikanPekalongan',
+        ]);
+        expect(screen.getByText(/4 tag ditambahkan · 1 duplikat dilewati/)).toBeDefined();
+    });
+
+    it('memecah tag saat pemisah masuk lewat perubahan nilai (keyboard virtual)', () => {
+        const handleChange = vi.fn();
+        render(<TagInput value={[]} onChange={handleChange} />);
+
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+        fireEvent.change(input, { target: { value: '#Satu, #Dua, Tig' } });
+
+        expect(handleChange).toHaveBeenCalledWith(['Satu', 'Dua']);
+        expect(input.value).toBe('Tig');
+    });
+
+    it('menambah tag dengan titik koma', () => {
+        const handleChange = vi.fn();
+        render(<TagInput value={[]} onChange={handleChange} />);
+
+        const input = screen.getByRole('textbox');
+        fireEvent.change(input, { target: { value: 'Lomba' } });
+        fireEvent.keyDown(input, { key: ';', code: 'Semicolon' });
+
+        expect(handleChange).toHaveBeenCalledWith(['Lomba']);
+    });
 });
+

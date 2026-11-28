@@ -20,6 +20,31 @@ class UpdateArtikelRequest extends FormRequest
         return $user !== null && $artikel !== null && $user->can('update', $artikel);
     }
 
+    /**
+     * Rapikan tag sebelum validasi: buang "#", spasi berlebih, dan duplikat
+     * (case-insensitive). Mendukung kiriman berupa string berpemisah koma.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('tags')) {
+            return;
+        }
+
+        $raw = $this->input('tags');
+        $items = is_array($raw) ? $raw : preg_split('/[,;
+]+/', (string) $raw);
+
+        $tags = collect($items)
+            ->filter(fn ($tag) => is_string($tag))
+            ->map(fn (string $tag) => trim((string) preg_replace('/\s+/u', ' ', ltrim(trim($tag), '#'))))
+            ->filter()
+            ->unique(fn (string $tag) => mb_strtolower($tag))
+            ->values()
+            ->all();
+
+        $this->merge(['tags' => $tags]);
+    }
+
     public function rules(): array
     {
         /** @var User $user */
