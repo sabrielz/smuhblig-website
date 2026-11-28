@@ -45,4 +45,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-*.cmd
+*.cmd/.playwright-mcp
