@@ -178,6 +178,8 @@ export default function Form({ article, categories }: Props) {
             onError: (err) => {
                 if (Object.keys(err).length > 0) {
                     toast.error(`Mohon periksa kembali form: ${Object.values(err)[0]}`);
+                } else {
+                    toast.error('Gagal menyimpan artikel. Pastikan ukuran video tidak melebihi batas server.');
                 }
             },
         });
