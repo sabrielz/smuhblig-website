@@ -181,6 +181,12 @@ export default function ArticleSidebar({
                                         if (blob) {
                                             const posterFile = new File([blob], 'video-poster.jpg', { type: 'image/jpeg' });
                                             onFieldChange('video_thumbnail', posterFile);
+                                            if (!thumbnailUrl) {
+                                                onFieldChange('thumbnail', posterFile);
+                                                if (!data.thumbnail_alt) {
+                                                    onFieldChange('thumbnail_alt', (data.title_id || 'Thumbnail video').slice(0, 150));
+                                                }
+                                            }
                                         }
                                         URL.revokeObjectURL(url);
                                     }, 'image/jpeg', 0.85);
