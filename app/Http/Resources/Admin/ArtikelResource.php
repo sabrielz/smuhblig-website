@@ -38,6 +38,8 @@ class ArtikelResource extends JsonResource
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'thumbnail_url' => $this->getFirstMediaUrl('thumbnail'),
+            'video_url' => $this->resource->getFirstMediaUrl('video') ?: null,
+            'video_thumbnail_url' => $this->resource->getFirstMediaUrl('video_thumbnail') ?: null,
             'thumbnail_alt' => $this->resource->getFirstMedia('thumbnail')?->getCustomProperty('alt'),
 
             // Text Content (ID)

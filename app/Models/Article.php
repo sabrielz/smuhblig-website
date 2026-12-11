@@ -83,6 +83,8 @@ class Article extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('thumbnail')->singleFile();
+        $this->addMediaCollection('video')->singleFile();
+        $this->addMediaCollection('video_thumbnail')->singleFile();
     }
 
     public function user(): BelongsTo

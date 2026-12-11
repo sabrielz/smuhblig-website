@@ -18,6 +18,8 @@ interface ShowProps {
         content: string;
         published_at: string;
         thumbnail: string;
+        video_url?: string | null;
+        video_poster?: string | null;
         category: {
             id: number;
             name: string;
@@ -166,6 +168,19 @@ export default function BeritaShow({
                                         src={article.thumbnail}
                                         alt={article.title}
                                         className="w-full h-auto max-h-[600px] object-contain bg-neutral-100"
+                                    />
+                                </div>
+                            )}
+
+                            {/* Article Video */}
+                            {article.video_url && (
+                                <div className="rounded-3xl overflow-hidden mb-10 shadow-lg border border-neutral-200 bg-black">
+                                    <video
+                                        src={article.video_url}
+                                        poster={article.video_poster ?? undefined}
+                                        controls
+                                        preload="metadata"
+                                        className="w-full h-auto max-h-[600px]"
                                     />
                                 </div>
                             )}

@@ -63,6 +63,20 @@ class StoreArtikelRequest extends FormRequest
                 'max:2048',
             ], // max 2MB sesuai BR-004
             'thumbnail_alt' => ['required_with:thumbnail', 'nullable', 'string', 'max:150'],
+            'video' => [
+                'nullable',
+                'file',
+                'mimes:mp4,webm',
+                'mimetypes:video/mp4,video/webm',
+                'max:51200',
+            ],
+            'video_thumbnail' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+                'max:2048',
+            ],
 
             // Translations (ID) - Wajib
             'title_id' => ['required', 'string', 'max:500'],

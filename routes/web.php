@@ -211,6 +211,8 @@ Route::middleware(['auth', EnsureHasCmsRole::class, 'ensure.2fa'])
         Route::delete('/galeri/{galeri}', [App\Http\Controllers\Admin\GaleriController::class, 'destroy'])->name('galeri.destroy');
         Route::post('/galeri/{galeri}/foto', [App\Http\Controllers\Admin\GaleriController::class, 'uploadFoto'])->name('galeri.uploadFoto');
         Route::delete('/galeri/foto/{mediaId}', [App\Http\Controllers\Admin\GaleriController::class, 'deleteFoto'])->name('galeri.deleteFoto');
+        Route::post('/galeri/{galeri}/video', [App\Http\Controllers\Admin\GaleriController::class, 'uploadVideo'])->name('galeri.uploadVideo');
+        Route::delete('/galeri/video/{mediaId}', [App\Http\Controllers\Admin\GaleriController::class, 'deleteVideo'])->name('galeri.deleteVideo');
 
         // Pengumuman
         Route::get('/pengumuman/{pengumuman}/preview', [PengumumanController::class, 'preview'])->name('pengumuman.preview');

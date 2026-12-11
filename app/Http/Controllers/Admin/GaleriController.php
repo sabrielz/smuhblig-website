@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreGaleriRequest;
 use App\Http\Requests\Admin\UpdateGaleriRequest;
 use App\Http\Requests\Admin\UploadFotoGaleriRequest;
+use App\Http\Requests\Admin\UploadVideoGaleriRequest;
 use App\Http\Resources\Admin\GaleriResource;
 use App\Models\Galeri;
 use Carbon\Carbon;
@@ -92,6 +93,16 @@ class GaleriController extends Controller
             ];
         });
 
+        $videos = $galeri->getMedia('videos')->map(function ($media) {
+            return [
+                'id' => $media->id,
+                'url' => $media->getUrl(),
+                'name' => $media->name,
+                'size' => $media->human_readable_size,
+                'sort_order' => $media->order_column,
+            ];
+        });
+
         return Inertia::render('Admin/Galeri/Show', [
             'galeri' => [
                 'id' => $galeri->id,
@@ -101,6 +112,7 @@ class GaleriController extends Controller
                 'is_active' => $galeri->is_active,
             ],
             'photos' => $photos,
+            'videos' => $videos,
         ]);
     }
 
@@ -193,5 +205,31 @@ class GaleriController extends Controller
         $media->delete();
 
         return redirect()->back()->with('success', 'Foto berhasil dihapus.');
+    }
+
+    public function uploadVideo(UploadVideoGaleriRequest $request, Galeri $galeri)
+    {
+        Gate::authorize('update', $galeri);
+
+        $videos = $request->file('videos');
+        if (is_array($videos)) {
+            foreach ($videos as $video) {
+                $galeri->addMedia($video)
+                    ->toMediaCollection('videos');
+            }
+        }
+
+        return redirect()->back()->with('success', 'Video berhasil diupload.');
+    }
+
+    public function deleteVideo(Request $request, int $mediaId)
+    {
+        $media = Media::findOrFail($mediaId);
+        $galeri = Galeri::findOrFail($media->model_id);
+        Gate::authorize('update', $galeri);
+
+        $media->delete();
+
+        return redirect()->back()->with('success', 'Video berhasil dihapus.');
     }
 }

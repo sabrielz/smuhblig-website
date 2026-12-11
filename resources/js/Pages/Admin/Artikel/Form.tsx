@@ -26,6 +26,8 @@ interface ArticleData {
     meta_description: string | null;
     thumbnail_url: string | null;
     thumbnail_alt?: string | null;
+    video_url?: string | null;
+    video_thumbnail_url?: string | null;
     slug: string;
     title_id: string;
     excerpt_id: string | null;
@@ -63,6 +65,9 @@ export default function Form({ article, categories }: Props) {
         meta_description: article?.meta_description ?? '',
         thumbnail: null as File | null,
         thumbnail_alt: article?.thumbnail_alt ?? '',
+        video: null as File | null,
+        video_thumbnail: null as File | null,
+        remove_video: false,
         title_id: article?.title_id ?? '',
         excerpt_id: article?.excerpt_id ?? '',
         content_id: article?.content_id ?? '',
@@ -301,6 +306,9 @@ export default function Form({ article, categories }: Props) {
                     allowedStatuses={allowedStatuses}
                     categories={categories}
                     thumbnailUrl={article?.thumbnail_url}
+                    videoUrl={article?.video_url}
+                    videoThumbnailUrl={article?.video_thumbnail_url}
+                    removeVideo={data.remove_video}
                     isEdit={isEdit}
                     articleId={article?.id}
                     revisions={article?.revisions}

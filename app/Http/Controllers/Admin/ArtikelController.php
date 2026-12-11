@@ -188,6 +188,16 @@ class ArtikelController extends Controller
                     ->toMediaCollection('thumbnail');
             }
 
+            if ($request->hasFile('video')) {
+                $article->addMediaFromRequest('video')
+                    ->toMediaCollection('video');
+            }
+
+            if ($request->hasFile('video_thumbnail')) {
+                $article->addMediaFromRequest('video_thumbnail')
+                    ->toMediaCollection('video_thumbnail');
+            }
+
             if ($request->has('tags')) {
                 $article->syncTags($validated['tags'] ?? []);
             }
@@ -329,6 +339,23 @@ class ArtikelController extends Controller
                 $artikel->addMediaFromRequest('thumbnail')
                     ->withCustomProperties(['alt' => $alt])
                     ->toMediaCollection('thumbnail');
+            }
+
+            if ($request->boolean('remove_video')) {
+                $artikel->clearMediaCollection('video');
+                $artikel->clearMediaCollection('video_thumbnail');
+            }
+
+            if ($request->hasFile('video')) {
+                $artikel->clearMediaCollection('video');
+                $artikel->addMediaFromRequest('video')
+                    ->toMediaCollection('video');
+            }
+
+            if ($request->hasFile('video_thumbnail')) {
+                $artikel->clearMediaCollection('video_thumbnail');
+                $artikel->addMediaFromRequest('video_thumbnail')
+                    ->toMediaCollection('video_thumbnail');
             }
 
             if ($request->has('tags')) {

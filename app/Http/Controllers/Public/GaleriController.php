@@ -98,13 +98,18 @@ class GaleriController extends Controller
                 $query->whereIn('locale', [$locale, 'id']);
             },
             'media' => function ($query) {
-                $query->where('collection_name', 'photos');
+                $query->whereIn('collection_name', ['photos', 'videos']);
             },
         ]);
 
         $translation = call_user_func([$galeri, 'translation'], $locale) ?? $galeri->translations->first();
         $photos = $galeri->getMedia('photos');
         $photoUrls = $photos->map(fn ($media) => $media->getUrl())->toArray();
+        $videoUrls = $galeri->getMedia('videos')->map(fn ($media) => [
+            'id' => $media->id,
+            'url' => $media->getUrl(),
+            'name' => $media->name,
+        ])->values()->toArray();
         $thumbnailUrl = $photoUrls[0] ?? asset('images/placeholder-artikel.svg');
 
         $album = [
@@ -115,8 +120,10 @@ class GaleriController extends Controller
             'event_date' => $galeri->event_date ? $galeri->event_date->format('Y-m-d') : null,
             'formatted_date' => $galeri->event_date ? $galeri->event_date->translatedFormat('d F Y') : null,
             'photo_count' => count($photoUrls),
+            'video_count' => count($videoUrls),
             'thumbnail_url' => $thumbnailUrl,
             'photos' => $photoUrls,
+            'videos' => $videoUrls,
         ];
 
         AnalitikService::catat(request(), 'galeri', $galeri->id);

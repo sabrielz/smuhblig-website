@@ -45,6 +45,8 @@ class BeritaDetailResource extends JsonResource
                 'avatar' => $author ? $author->avatar_url : 'https://ui-avatars.com/api/?name=Admin',
             ],
             'thumbnail' => $this->getFirstMediaUrl('thumbnail', 'large') ?: ($this->getFirstMediaUrl('thumbnail') ?: 'https://placehold.co/1200x600'),
+            'video_url' => $this->getFirstMediaUrl('video') ?: null,
+            'video_poster' => $this->getFirstMediaUrl('video_thumbnail') ?: ($this->getFirstMediaUrl('thumbnail', 'large') ?: ($this->getFirstMediaUrl('thumbnail') ?: null)),
             'thumbnail_srcset' => $this->getFirstMedia('thumbnail')?->hasGeneratedConversion('thumb')
                 ? "{$this->getFirstMediaUrl('thumbnail', 'thumb')} 400w, {$this->getFirstMediaUrl('thumbnail', 'large')} 1200w"
                 : null,

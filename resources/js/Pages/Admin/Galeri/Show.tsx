@@ -17,6 +17,14 @@ interface Photo {
     sort_order: number;
 }
 
+interface GalleryVideo {
+    id: number;
+    url: string;
+    name: string;
+    size: string;
+    sort_order: number;
+}
+
 /** Foto yang sudah dipilih namun belum diunggah. */
 interface StagedPhoto {
     id: string;
@@ -40,12 +48,43 @@ interface Galeri {
 interface Props {
     galeri: Galeri;
     photos: Photo[];
+    videos?: GalleryVideo[];
 }
 
-export default function Show({ galeri, photos: initialPhotos }: Props) {
+export default function Show({ galeri, photos: initialPhotos, videos: initialVideos = [] }: Props) {
     const [photos, setPhotos] = useState<Photo[]>([]);
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [deleteVideoId, setDeleteVideoId] = useState<number | null>(null);
     const [isDraggingUpload, setIsDraggingUpload] = useState(false);
+
+    const videoForm = useForm<{ videos: File[] }>({
+        videos: [],
+    });
+
+    const handleVideoUpload = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (videoForm.data.videos.length === 0) return;
+        videoForm.post(route('admin.galeri.uploadVideo', { galeri: galeri.id }), {
+            forceFormData: true,
+            onSuccess: () => {
+                videoForm.reset();
+                toast.success('Video berhasil diupload.');
+            },
+            onError: () => {
+                toast.error('Gagal mengupload video. Pastikan format MP4/WebM dan maks 50MB.');
+            },
+        });
+    };
+
+    const handleDeleteVideo = () => {
+        if (!deleteVideoId) return;
+        router.delete(route('admin.galeri.deleteVideo', { mediaId: deleteVideoId }), {
+            onSuccess: () => {
+                setDeleteVideoId(null);
+                toast.success('Video berhasil dihapus.');
+            },
+        });
+    };
 
     // Sort logic
     const [draggedPhotoIndex, setDraggedPhotoIndex] = useState<number | null>(null);
@@ -351,6 +390,71 @@ export default function Show({ galeri, photos: initialPhotos }: Props) {
                         </div>
                     )}
                 </div>
+
+                {/* Video Section */}
+                <div className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-6 space-y-5 mt-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-100 pb-4">
+                        <div>
+                            <h2 className="text-lg font-semibold text-neutral-900">
+                                Video Album ({initialVideos.length})
+                            </h2>
+                            <p className="text-xs text-neutral-500 mt-0.5">
+                                Upload video kegiatan (MP4/WebM, maks 50MB per file).
+                            </p>
+                        </div>
+                        <form onSubmit={handleVideoUpload} className="flex items-center gap-3">
+                            <input
+                                type="file"
+                                accept="video/mp4,video/webm"
+                                multiple
+                                onChange={(e) => videoForm.setData('videos', Array.from(e.target.files ?? []))}
+                                className="text-xs text-neutral-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+                            />
+                            <Button
+                                type="submit"
+                                size="sm"
+                                isLoading={videoForm.processing}
+                                disabled={videoForm.data.videos.length === 0}
+                            >
+                                <Upload className="w-4 h-4 mr-1.5" />
+                                Upload Video
+                            </Button>
+                        </form>
+                    </div>
+
+                    {initialVideos.length === 0 ? (
+                        <p className="text-sm text-neutral-500 text-center py-8">
+                            Belum ada video dalam album ini.
+                        </p>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {initialVideos.map((video) => (
+                                <div key={video.id} className="rounded-xl border border-neutral-200 overflow-hidden bg-neutral-50">
+                                    <video
+                                        src={video.url}
+                                        controls
+                                        preload="metadata"
+                                        className="w-full h-48 bg-black object-contain"
+                                    />
+                                    <div className="p-3 flex items-center justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-medium text-neutral-800 truncate">{video.name}</p>
+                                            <p className="text-[11px] text-neutral-500">{video.size}</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeleteVideoId(video.id)}
+                                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            title="Hapus Video"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
 
             <ConfirmDialog
@@ -359,6 +463,15 @@ export default function Show({ galeri, photos: initialPhotos }: Props) {
                 onConfirm={handleDelete}
                 title="Hapus Foto"
                 message="Apakah Anda yakin ingin menghapus foto terpilih? Tindakan ini tidak dapat dibatalkan."
+                variant="danger"
+                confirmLabel="Hapus"
+            />
+            <ConfirmDialog
+                isOpen={!!deleteVideoId}
+                onClose={() => setDeleteVideoId(null)}
+                onConfirm={handleDeleteVideo}
+                title="Hapus Video"
+                message="Apakah Anda yakin ingin menghapus video terpilih? Tindakan ini tidak dapat dibatalkan."
                 variant="danger"
                 confirmLabel="Hapus"
             />

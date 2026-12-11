@@ -16,8 +16,10 @@ interface AlbumDetail {
     event_date: string | null;
     formatted_date: string | null;
     photo_count: number;
+    video_count?: number;
     thumbnail_url: string;
     photos: string[];
+    videos?: Array<{ id: number; url: string; name: string }>;
 }
 
 interface DetailProps {
@@ -157,6 +159,26 @@ export default function GaleriDetail({ album, jsonLd }: DetailProps) {
                             <p className="text-xs sm:text-sm text-neutral-500 mt-1">
                                 Belum ada berkas foto yang terdaftar dalam album ini.
                             </p>
+                        </div>
+                    )}
+
+                    {album.videos && album.videos.length > 0 && (
+                        <div className="mt-14">
+                            <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 mb-6">
+                                Video Kegiatan ({album.videos.length})
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {album.videos.map((video) => (
+                                    <div key={video.id} className="rounded-2xl overflow-hidden shadow-md border border-neutral-200 bg-black">
+                                        <video
+                                            src={video.url}
+                                            controls
+                                            preload="metadata"
+                                            className="w-full h-auto max-h-[380px]"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     )}
 

@@ -50,16 +50,19 @@ class Galeri extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('photos');
+        $this->addMediaCollection('videos');
     }
 
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
+            ->performOnCollections('photos')
             ->width(400)
             ->format('webp')
             ->quality(80);
 
         $this->addMediaConversion('large')
+            ->performOnCollections('photos')
             ->width(1200)
             ->format('webp')
             ->quality(85);
